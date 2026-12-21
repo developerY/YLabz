@@ -27,38 +27,44 @@ import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
         </a>
 
         <!-- High-Tech Navigation Links -->
-        <nav class="hidden xl:flex items-center gap-1.5 font-medium text-sm p-1 rounded-2xl bg-slate-100/90 border border-slate-200/80">
+        <nav class="hidden xl:flex items-center gap-1 font-medium text-sm p-1 rounded-2xl bg-slate-100/90 border border-slate-200/80">
           <a
             routerLink="/"
-            routerLinkActive="bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-sm font-semibold"
+            routerLinkActive="bg-gradient-to-r from-sky-600 to-blue-700 text-white shadow-sm font-semibold"
             [routerLinkActiveOptions]="{exact: true}"
-            class="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all">
+            class="px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all whitespace-nowrap shrink-0">
             Overview
           </a>
           <a
             routerLink="/platforms"
-            routerLinkActive="bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-sm font-semibold"
-            class="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all">
+            routerLinkActive="bg-gradient-to-r from-sky-600 to-blue-700 text-white shadow-sm font-semibold"
+            class="px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all whitespace-nowrap shrink-0">
             Platforms
           </a>
           <a
             routerLink="/projects"
-            routerLinkActive="bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-sm font-semibold"
-            class="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all flex items-center gap-1.5">
-            <span>Projects &amp; Blueprints</span>
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            routerLinkActive="bg-gradient-to-r from-sky-600 to-blue-700 text-white shadow-sm font-semibold"
+            class="px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <span>Projects</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+          </a>
+          <a
+            routerLink="/chess"
+            routerLinkActive="bg-gradient-to-r from-sky-600 to-blue-700 text-white shadow-sm font-semibold"
+            class="px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <span>Dice-Battle Chess</span>
           </a>
           <a
             routerLink="/research"
-            routerLinkActive="bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-sm font-semibold"
-            class="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all">
-            Research &amp; Insights
+            routerLinkActive="bg-gradient-to-r from-sky-600 to-blue-700 text-white shadow-sm font-semibold"
+            class="px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all whitespace-nowrap shrink-0">
+            Research
           </a>
           <a
             routerLink="/about"
-            routerLinkActive="bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-sm font-semibold"
-            class="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all">
-            About &amp; Updates
+            routerLinkActive="bg-gradient-to-r from-sky-600 to-blue-700 text-white shadow-sm font-semibold"
+            class="px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all whitespace-nowrap shrink-0">
+            About
           </a>
         </nav>
 
@@ -84,12 +90,13 @@ import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
       </div>
 
       <!-- Mobile Sub-Navigation Bar -->
-      <div class="xl:hidden flex items-center justify-around border-t border-slate-200 bg-white/95 px-4 py-2 text-xs font-mono overflow-x-auto">
-        <a routerLink="/" routerLinkActive="text-sky-600 font-bold" [routerLinkActiveOptions]="{exact: true}" class="px-2 py-1 text-slate-600 hover:text-slate-900">Overview</a>
-        <a routerLink="/platforms" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900">Platforms</a>
-        <a routerLink="/projects" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900">Projects (17)</a>
-        <a routerLink="/research" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900">Research (13)</a>
-        <a routerLink="/about" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900">About (PA CA)</a>
+      <div class="xl:hidden flex items-center justify-around gap-1 border-t border-slate-200 bg-white/95 px-4 py-2 text-xs font-mono overflow-x-auto">
+        <a routerLink="/" routerLinkActive="text-sky-600 font-bold" [routerLinkActiveOptions]="{exact: true}" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">Overview</a>
+        <a routerLink="/platforms" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">Platforms</a>
+        <a routerLink="/projects" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">Projects (17)</a>
+        <a routerLink="/chess" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">Chess</a>
+        <a routerLink="/research" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">Research (13)</a>
+        <a routerLink="/about" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">About (PA CA)</a>
       </div>
     </header>
 
@@ -153,6 +160,7 @@ import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
             </span>
             <a routerLink="/projects" class="text-sm text-slate-600 hover:text-sky-600 transition-colors">AshBike E-Mobility</a>
             <a routerLink="/projects" class="text-sm text-slate-600 hover:text-sky-600 transition-colors">ZoeWear Bio-Apparel</a>
+            <a routerLink="/chess" class="text-sm text-slate-600 hover:text-sky-600 transition-colors">Dice-Battle Chess</a>
             <a routerLink="/projects" class="text-sm text-slate-600 hover:text-sky-600 transition-colors">PhotoDo AI Multimodal</a>
             <a routerLink="/projects" class="text-sm text-slate-600 hover:text-sky-600 transition-colors">ZoeRobo Physical AI</a>
             <a routerLink="/projects" class="text-sm text-slate-600 hover:text-sky-600 transition-colors">All 17 Projects</a>

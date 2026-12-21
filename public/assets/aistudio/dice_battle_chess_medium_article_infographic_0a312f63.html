@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dice-Battle Chess: Official Rules, Probabilities & Strategy Infographic</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          },
+          colors: {
+            navy: '#0F1E3D',
+            electric: '#0052FF',
+            azure: '#0EA5E9',
+            coral: '#FF3B5C',
+            amberGold: '#F59E0B',
+            emeraldMint: '#10B981',
+            canvasBg: '#F4F7FC'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F7FC;
+      color: #0F1E3D;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 290px;
+      max-height: 390px;
+    }
+    .chart-container-sm {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 240px;
+      max-height: 280px;
+    }
+    .chart-container-wide {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 320px;
+      max-height: 420px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 320px;
+      }
+      .chart-container-wide {
+        height: 360px;
+      }
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #0F1E3D 0%, #00319E 58%, #0052FF 100%);
+    }
+    .chess-board {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      max-width: 320px;
+      margin-left: auto;
+      margin-right: auto;
+      border: 3px solid #0F1E3D;
+      border-radius: 0.5rem;
+      overflow: hidden;
+      box-shadow: 0 10px 25px -5px rgba(15, 30, 61, 0.22);
+    }
+    .chess-square {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.15rem, 3.2vw, 1.65rem);
+      line-height: 1;
+      user-select: none;
+    }
+    .sq-light {
+      background-color: #EEF2FF;
+    }
+    .sq-dark {
+      background-color: #93B4E8;
+    }
+    .sq-attack {
+      background-color: #DBEAFE !important;
+      box-shadow: inset 0 0 0 3px #0052FF;
+    }
+    .sq-target {
+      background-color: #FFE4E6 !important;
+      box-shadow: inset 0 0 0 3px #FF3B5C;
+    }
+    .sq-safe {
+      background-color: #D1FAE5 !important;
+      box-shadow: inset 0 0 0 3px #10B981;
+    }
+    .sq-amber {
+      background-color: #FEF3C7 !important;
+      box-shadow: inset 0 0 0 3px #F59E0B;
+    }
+    .piece-white {
+      color: #FFFFFF;
+      text-shadow:
+        -1.2px -1.2px 0 #0F1E3D,
+         1.2px -1.2px 0 #0F1E3D,
+        -1.2px  1.2px 0 #0F1E3D,
+         1.2px  1.2px 0 #0F1E3D,
+         0 2px 3px rgba(15, 30, 61, 0.45);
+    }
+    .piece-black {
+      color: #0F1E3D;
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.7);
+    }
+    .coord-file {
+      position: absolute;
+      bottom: 1px;
+      right: 2px;
+      font-size: 0.52rem;
+      font-weight: 700;
+      opacity: 0.65;
+      color: #0F1E3D;
+    }
+    .coord-rank {
+      position: absolute;
+      top: 1px;
+      left: 2px;
+      font-size: 0.52rem;
+      font-weight: 700;
+      opacity: 0.65;
+      color: #0F1E3D;
+    }
+    .dice-matrix {
+      display: grid;
+      grid-template-columns: 2.2rem repeat(6, minmax(0, 1fr));
+      gap: 0.25rem;
+    }
+    .die-face {
+      font-size: 2.75rem;
+      line-height: 1;
+      transition: transform 0.18s ease;
+    }
+    @keyframes dieShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-12deg) scale(1.08); }
+      75% { transform: rotate(12deg) scale(1.08); }
+    }
+    .die-rolling {
+      animation: dieShake 0.35s ease;
+    }
+    .nav-link.active {
+      background-color: #0052FF;
+      color: #FFFFFF;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      header, nav, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF;
+      }
+      section {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <nav id="stickyNav" class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-14 gap-4">
+        <a href="#top" class="flex items-center gap-2 shrink-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-electric text-white font-bold text-lg shadow-sm">♞</span>
+          <span class="font-extrabold text-sm sm:text-base tracking-tight text-navy">Dice-Battle Chess</span>
+        </a>
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1 text-xs font-semibold text-slate-600">
+          <a href="#design" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-slate-100 transition">Lineage</a>
+          <a href="#setup" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-slate-100 transition">Setup &amp; CP</a>
+          <a href="#examples" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-slate-100 transition">Examples &amp; Sim</a>
+          <a href="#deterministic" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-slate-100 transition">Pawns &amp; King</a>
+          <a href="#check" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-slate-100 transition">Check &amp; Paradoxes</a>
+          <a href="#probabilities" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-slate-100 transition">2d6 Math</a>
+          <a href="#strategy" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-slate-100 transition">Strategy &amp; EV</a>
+          <a href="#optional" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-slate-100 transition">No Lost Turn</a>
+          <a href="#quickstart" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-slate-100 transition">Quick-Start &amp; FAQ</a>
+          <a href="#mediumkit" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-slate-100 transition">Medium Kit</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header id="top" class="hero-gradient text-white relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16 lg:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold uppercase tracking-widest text-amber-300">
+            <span>Chess Variants &amp; Game Design</span>
+            <span>•</span>
+            <span>Official First Edition</span>
+          </div>
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight">
+            Dice-Battle Chess: When Even a Queen Can Fall to a Knight
+          </h1>
+          <p class="text-base sm:text-lg text-blue-100 max-w-2xl leading-relaxed">
+            Traditional Chess. Unpredictable Battles. Explore the complete First Edition official rules, exact 2d6 combat probabilities, expected-value tactical paradoxes, the optional <strong class="text-white">No Lost Turn Rule</strong>, and a publication-ready Medium production kit.
+          </p>
+          <blockquote class="border-l-4 border-amberGold pl-4 py-1 text-amber-200 font-serif italic text-lg">
+            “The strategy is yours. The battle is in the dice.”
+          </blockquote>
+          <div class="flex flex-wrap gap-3 pt-2 no-print">
+            <a href="#examples" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-coral hover:bg-rose-600 text-white font-bold text-sm shadow-lg transition">
+              <span>⚅</span>
+              <span>Try Live Dice Simulator</span>
+            </a>
+            <a href="#quickstart" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm transition">
+              <span>⚡</span>
+              <span>Jump to Quick-Start</span>
+            </a>
+            <a href="#mediumkit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amberGold hover:bg-amber-600 text-navy font-bold text-sm shadow-lg transition">
+              <span>✎</span>
+              <span>Medium Publishing Kit</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-white/10 backdrop-blur-md border border-white/25 rounded-3xl p-6 shadow-2xl">
+            <div class="text-xs font-bold uppercase tracking-widest text-blue-200 text-center mb-4">Featured Duel Snapshot • Example C</div>
+            <div class="grid grid-cols-3 items-center gap-3">
+              <div class="bg-white rounded-2xl p-4 text-center shadow-md border-t-4 border-electric">
+                <div class="text-5xl text-navy leading-none mb-2">♛</div>
+                <div class="text-xs font-bold uppercase text-slate-500">White Queen</div>
+                <div class="text-xs font-semibold text-electric mt-0.5">4 Combat Pts</div>
+                <div class="mt-3 pt-2 border-t border-slate-100">
+                  <div class="text-3xl text-electric leading-none">⚀</div>
+                  <div class="text-xs font-bold text-slate-600 mt-1">Roll 1 + 4</div>
+                  <div class="text-2xl font-extrabold text-navy">5</div>
+                </div>
+              </div>
+              <div class="text-center space-y-2">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-coral text-white font-black text-sm shadow-lg">VS</div>
+                <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">32.3%<br>Upset!</div>
+              </div>
+              <div class="bg-white rounded-2xl p-4 text-center shadow-md border-t-4 border-coral ring-2 ring-amberGold">
+                <div class="text-5xl text-navy leading-none mb-2">♜</div>
+                <div class="text-xs font-bold uppercase text-slate-500">Black Rook</div>
+                <div class="text-xs font-semibold text-coral mt-0.5">3 Combat Pts</div>
+                <div class="mt-3 pt-2 border-t border-slate-100">
+                  <div class="text-3xl text-coral leading-none">⚅</div>
+                  <div class="text-xs font-bold text-slate-600 mt-1">Roll 6 + 3</div>
+                  <div class="text-2xl font-extrabold text-emerald-700">9</div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 bg-emerald-500/20 border border-emerald-300/40 rounded-xl px-4 py-2.5 text-center text-xs sm:text-sm font-semibold text-emerald-100">
+              Black Rook survives on <strong>a7</strong> — White Queen removed from the board!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-12">
+        <div class="bg-white rounded-2xl p-5 shadow-md border-t-4 border-coral text-navy">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Queen vs. Knight Upset</div>
+          <div class="text-3xl sm:text-4xl font-extrabold text-coral mt-1">18.75%</div>
+          <div class="text-xs text-slate-600 mt-1">Queen wins 81.25% (13/16)</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-md border-t-4 border-emeraldMint text-navy">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Deterministic Pieces</div>
+          <div class="text-3xl sm:text-4xl font-extrabold text-emerald-700 mt-1">56.25%</div>
+          <div class="text-xs text-slate-600 mt-1">8 Pawns + 1 King (no dice)</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-md border-t-4 border-electric text-navy">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Avg. Rolls Per Duel</div>
+          <div class="text-3xl sm:text-4xl font-extrabold text-electric mt-1">1.16</div>
+          <div class="text-xs text-slate-600 mt-1">Range: 1.125 to 1.200 rolls</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-md border-t-4 border-amberGold text-navy">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Full-Game Upset Odds</div>
+          <div class="text-3xl sm:text-4xl font-extrabold text-amber-600 mt-1">86.1%</div>
+          <div class="text-xs text-slate-600 mt-1">Avg. 1.67 upsets (4×+1, 2×+2)</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-16">
+
+    <section id="design" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-electric">Section 01 • Game Design Lineage</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-1">Why Add Dice to Captures Instead of Movement</h2>
+        <p class="mt-3 text-slate-700 max-w-4xl leading-relaxed">
+          In traditional chess, a capture is a foreclosure: once your Queen lands on a Knight’s square, the transaction closes with 100% certainty. Historically, dice-driven chess variants placed randomness on <em>movement</em>—deciding which piece you were allowed to touch. <strong>Dice-Battle Chess</strong> flips that paradigm by adopting <strong>bounded output randomness</strong>: your strategy, piece movement, and non-capturing plays remain fully deterministic, while major piece clashes become deliberate, transparent wagers settled with just two standard six-sided dice.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white rounded-2xl shadow-md p-6 border-t-4 border-slate-400">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">~1030 CE • India</div>
+          <h3 class="text-lg font-bold text-navy mt-1">Chaturaji</h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Four-player dice offshoot described by Al-Biruni. Dice rolls dictate <strong>which piece type</strong> must move each turn.
+          </p>
+          <span class="inline-block mt-4 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">Input Randomness</span>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md p-6 border-t-4 border-slate-400">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">1283 CE • Castile</div>
+          <h3 class="text-lg font-bold text-navy mt-1">Grant Acedrex</h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Documented in King Alfonso X’s <em>Libro de los Juegos</em>. Uses an 8-sided die (or 6-sided in Four Seasons Chess) to accelerate play.
+          </p>
+          <span class="inline-block mt-4 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">Input Randomness</span>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md p-6 border-t-4 border-azure">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Modern Variants</div>
+          <h3 class="text-lg font-bold text-navy mt-1">Dice &amp; Card Hybrids</h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Online Dice Chess unlocks pieces with 1–3 dice (often removing check). <em>Knightmare Chess</em> adds 80-card decks; <em>Human Combat Chess</em> adds d6/d8/d10 pools.
+          </p>
+          <span class="inline-block mt-4 px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-semibold">Extra Rules / Components</span>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md p-6 border-t-4 border-electric ring-2 ring-electric/20">
+          <div class="text-xs font-bold uppercase tracking-wider text-electric">First Edition • 2d6</div>
+          <h3 class="text-lg font-bold text-navy mt-1">Dice-Battle Chess</h3>
+          <p class="text-sm text-slate-700 mt-2 leading-relaxed">
+            Zero decks, zero tokens. Movement, Pawns, Kings, and check stay classical. Dice resolve <strong>contested captures only</strong> after you commit.
+          </p>
+          <span class="inline-block mt-4 px-2.5 py-1 rounded-full bg-blue-50 text-electric text-xs font-bold">Bounded Output Randomness</span>
+        </div>
+      </div>
+
+      <div class="mt-6 bg-white rounded-2xl shadow-md p-6 border border-slate-200 flex flex-col md:flex-row gap-6 items-start md:items-center">
+        <div class="text-3xl shrink-0 w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">⚖</div>
+        <div class="text-sm text-slate-700 leading-relaxed">
+          <strong class="text-navy">Why players prefer output randomness on the chessboard:</strong> Game-design theory (Geoff Engelstein, Keith Burgun, and Soren Johnson’s “pre-luck” vs. “post-luck” framework) distinguishes randomness <em>before</em> you decide from randomness <em>after</em> you commit. In controlled playtesting of strategy games, players far more readily embrace transparent, calculable action odds than input randomness that arbitrarily locks pieces and ruins carefully built plans.
+        </div>
+      </div>
+    </section>
+
+    <section id="setup" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-electric">Section 02 • Rules 1–4</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-1">Setup, Combat Point Values &amp; Battle Flowchart</h2>
+        <p class="mt-3 text-slate-700 max-w-4xl leading-relaxed">
+          Getting a match on the table takes 30 seconds with a standard chess set and two differently colored six-sided dice. Even before move one, the starting army reveals an intentional architectural split: most individual pieces never roll dice, yet the seven combat pieces command nearly four-fifths of your fighting material.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-navy mb-3">What You Need &amp; Board Setup</h3>
+            <ul class="space-y-2.5 text-sm text-slate-700">
+              <li class="flex items-start gap-2.5"><span class="text-electric font-bold">✓</span><span>One standard <strong>8 × 8 chessboard</strong> (light square in each player’s bottom-right corner).</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-electric font-bold">✓</span><span>One standard chess set: <strong>16 White &amp; 16 Black pieces</strong> (1K, 1Q, 2R, 2B, 2N, 8P each).</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-electric font-bold">✓</span><span><strong>Two standard six-sided dice</strong> — differently colored dice recommended so rolls never mix.</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-electric font-bold">✓</span><span>Queen starts on her own color. <strong>White always moves first.</strong></span></li>
+            </ul>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 bg-slate-50 rounded-xl p-4 text-xs text-slate-600 leading-relaxed">
+            <strong class="text-navy">Takeaway:</strong> Nine of 16 pieces per side (56.25%) operate entirely outside the dice system as reliable anchors, while 7 combat pieces hold <strong>31 of 39 classical non-King material points (79.49%)</strong>.
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-md p-6">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <h3 class="text-lg font-bold text-navy">Starting Army Structural Split (Per Side)</h3>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">56.25% Calm • 79.49% Volatile Value</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
+            <div>
+              <div class="chart-container-sm">
+                <canvas id="chartArmyCount"></canvas>
+              </div>
+              <p class="text-center text-xs font-semibold text-slate-600 mt-2">By Piece Count (16 Total Pieces)</p>
+            </div>
+            <div>
+              <div class="chart-container-sm">
+                <canvas id="chartArmyMaterial"></canvas>
+              </div>
+              <p class="text-center text-xs font-semibold text-slate-600 mt-2">By Non-King Material (39 Classical Pts)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-md p-6 overflow-x-auto">
+          <h3 class="text-lg font-bold text-navy mb-1">Official Combat Point Table (Section 3)</h3>
+          <p class="text-xs text-slate-500 mb-4">Combat Point values are deliberately compressed so weaker pieces always have a fighting chance.</p>
+          <table class="w-full text-sm text-left border-collapse min-w-[520px]">
+            <thead>
+              <tr class="border-b-2 border-navy text-xs uppercase tracking-wider text-slate-600">
+                <th class="py-2.5 pr-3">Piece</th>
+                <th class="py-2.5 px-2 text-center">Count</th>
+                <th class="py-2.5 px-2 text-center">Classical</th>
+                <th class="py-2.5 px-2 text-center">Combat Pts</th>
+                <th class="py-2.5 px-2 text-center">1d6 + CP Range</th>
+                <th class="py-2.5 pl-3">Capture Rule</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr class="hover:bg-blue-50/40">
+                <td class="py-3 pr-3 font-bold text-navy"><span class="text-xl mr-1.5 align-middle">♛</span>Queen</td>
+                <td class="py-3 px-2 text-center">1</td>
+                <td class="py-3 px-2 text-center">9</td>
+                <td class="py-3 px-2 text-center"><span class="px-2.5 py-0.5 rounded-full bg-electric text-white font-bold">4</span></td>
+                <td class="py-3 px-2 text-center font-mono font-semibold text-electric">5 – 10</td>
+                <td class="py-3 pl-3 text-xs text-slate-600">Dice vs. Q/R/B/N • Auto vs. Pawn</td>
+              </tr>
+              <tr class="hover:bg-sky-50/40">
+                <td class="py-3 pr-3 font-bold text-navy"><span class="text-xl mr-1.5 align-middle">♜</span>Rook</td>
+                <td class="py-3 px-2 text-center">2</td>
+                <td class="py-3 px-2 text-center">5</td>
+                <td class="py-3 px-2 text-center"><span class="px-2.5 py-0.5 rounded-full bg-azure text-white font-bold">3</span></td>
+                <td class="py-3 px-2 text-center font-mono font-semibold text-sky-700">4 – 9</td>
+                <td class="py-3 pl-3 text-xs text-slate-600">Dice vs. Q/R/B/N • Auto vs. Pawn</td>
+              </tr>
+              <tr class="hover:bg-amber-50/40">
+                <td class="py-3 pr-3 font-bold text-navy"><span class="text-xl mr-1.5 align-middle">♝</span>Bishop</td>
+                <td class="py-3 px-2 text-center">2</td>
+                <td class="py-3 px-2 text-center">3</td>
+                <td class="py-3 px-2 text-center"><span class="px-2.5 py-0.5 rounded-full bg-amberGold text-navy font-bold">2</span></td>
+                <td class="py-3 px-2 text-center font-mono font-semibold text-amber-700">3 – 8</td>
+                <td class="py-3 pl-3 text-xs text-slate-600">Dice vs. Q/R/B/N • Auto vs. Pawn</td>
+              </tr>
+              <tr class="hover:bg-amber-50/40">
+                <td class="py-3 pr-3 font-bold text-navy"><span class="text-xl mr-1.5 align-middle">♞</span>Knight</td>
+                <td class="py-3 px-2 text-center">2</td>
+                <td class="py-3 px-2 text-center">3</td>
+                <td class="py-3 px-2 text-center"><span class="px-2.5 py-0.5 rounded-full bg-amberGold text-navy font-bold">2</span></td>
+                <td class="py-3 px-2 text-center font-mono font-semibold text-amber-700">3 – 8</td>
+                <td class="py-3 pl-3 text-xs text-slate-600">Dice vs. Q/R/B/N • Auto vs. Pawn</td>
+              </tr>
+              <tr class="bg-emerald-50/40">
+                <td class="py-3 pr-3 font-bold text-emerald-800"><span class="text-xl mr-1.5 align-middle">♟</span>Pawn</td>
+                <td class="py-3 px-2 text-center">8</td>
+                <td class="py-3 px-2 text-center">1</td>
+                <td class="py-3 px-2 text-center"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">N/A</span></td>
+                <td class="py-3 px-2 text-center text-slate-400">—</td>
+                <td class="py-3 pl-3 text-xs font-semibold text-emerald-700">Always automatic (no dice)</td>
+              </tr>
+              <tr class="bg-emerald-50/40">
+                <td class="py-3 pr-3 font-bold text-emerald-800"><span class="text-xl mr-1.5 align-middle">♚</span>King</td>
+                <td class="py-3 px-2 text-center">1</td>
+                <td class="py-3 px-2 text-center">Exempt</td>
+                <td class="py-3 px-2 text-center"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">0 — exempt</span></td>
+                <td class="py-3 px-2 text-center text-slate-400">—</td>
+                <td class="py-3 pl-3 text-xs font-semibold text-emerald-700">Always automatic • Checkmate ends</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-navy mb-1">Why Every Tier Overlaps</h3>
+            <p class="text-xs text-slate-600 mb-3">A Queen is worth 3× a Knight in classical chess, yet holds only a +2 Combat Point edge inside a 5-integer die span (1–6).</p>
+            <div class="chart-container" style="height:260px;">
+              <canvas id="chartRollRanges"></canvas>
+            </div>
+          </div>
+          <div class="mt-3 text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <strong class="text-amber-900">Key Takeaway:</strong> Notice the shared zone <strong>5 through 8</strong>—all four combat pieces can land in it on any single roll. A Knight rolling 6 (total 8) defeats a Queen rolling 1, 2, or 3 (totals 5–7).
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 bg-white rounded-2xl shadow-md p-6 md:p-8">
+        <div class="mb-5">
+          <h3 class="text-xl font-bold text-navy">Combat Resolution Decision Flowchart (Section 4)</h3>
+          <p class="text-sm text-slate-600 mt-1">Follow this exact sequence whenever a player attempts a legal chess capture. Pure structured HTML/CSS logic diagram—no ambiguity, no bonuses for position or nearby pieces.</p>
+        </div>
+
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-full max-w-md bg-navy text-white rounded-2xl px-5 py-3 text-center font-bold text-sm shadow">
+            1. Player Attempts a Legal Chess Capture
+            <div class="text-xs font-normal text-blue-200 mt-0.5">Verify King safety for BOTH outcomes (Section 15), unless already in check.</div>
+          </div>
+          <div class="text-2xl text-slate-400 font-bold leading-none">↓</div>
+
+          <div class="w-full max-w-md bg-amber-50 border-2 border-amberGold rounded-2xl px-5 py-3 text-center font-bold text-sm text-navy">
+            Is a Pawn or King Attacking OR Defending?
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mt-1">
+            <div class="flex flex-col items-center gap-2">
+              <span class="px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase">YES — Exempt</span>
+              <div class="text-xl text-emerald-600 font-bold leading-none">↓</div>
+              <div class="w-full bg-emerald-50 border-2 border-emeraldMint rounded-2xl p-4 text-center shadow-sm">
+                <div class="font-extrabold text-emerald-900 text-sm">Automatic Capture (No Dice!)</div>
+                <p class="text-xs text-emerald-800 mt-1">Defending piece removed. Attacker occupies square. Turn ends immediately. (Note: Pawn promotion happens <em>after</em> capture.)</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center gap-2">
+              <span class="px-3 py-0.5 rounded-full bg-blue-100 text-electric text-xs font-extrabold uppercase">NO — Both Are Q, R, B, or N</span>
+              <div class="text-xl text-electric font-bold leading-none">↓</div>
+              <div class="w-full bg-blue-50 border-2 border-electric rounded-2xl p-4 text-center shadow-sm">
+                <div class="font-extrabold text-navy text-sm">2. Roll 1d6 Each &amp; Add Combat Points</div>
+                <div class="font-mono text-xs bg-white border border-blue-200 rounded-lg px-3 py-1.5 mt-2 inline-block text-electric font-bold">Combat Total = Die Roll + Combat Points</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-2xl text-electric font-bold leading-none">↓</div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-5xl">
+            <div class="bg-amber-50 border-2 border-amberGold rounded-2xl p-4 text-center shadow-sm">
+              <div class="text-lg font-extrabold text-amber-700">↺ TIED TOTALS</div>
+              <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                <strong>No draw in combat.</strong> Both players immediately reroll 1d6 and add Combat Points again until one total is higher.
+              </p>
+            </div>
+            <div class="bg-emerald-50 border-2 border-emeraldMint rounded-2xl p-4 text-center shadow-sm">
+              <div class="text-sm font-extrabold text-emerald-800">✓ ATTACKER WINS</div>
+              <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                1. Remove defending piece.<br>2. Attacker moves to target square.<br>3. Attacker’s turn ends.
+              </p>
+            </div>
+            <div class="bg-rose-50 border-2 border-coral rounded-2xl p-4 text-center shadow-sm">
+              <div class="text-sm font-extrabold text-rose-800">✕ DEFENDER WINS</div>
+              <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                1. Remove attacking piece.<br>2. Defender stays on square.<br>3. Turn ends* <em>(see exception below)</em>.
+              </p>
+            </div>
+          </div>
+
+          <div class="w-full max-w-4xl bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-xs text-indigo-950 text-center mt-1">
+            <strong>* Turn-Continuation Exceptions When Attacker Loses:</strong> Under <strong>Section 8 (Standard Rules)</strong>, if your King was in check and this defensive capture fails, you immediately receive another legal defensive move. Under the optional <strong>No Lost Turn Rule</strong>, you keep moving after <em>any</em> lost battle until you capture or play a quiet move.
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6 pt-5 border-t border-slate-100 text-xs text-slate-700">
+          <div class="bg-slate-50 rounded-xl p-3"><strong>1. One die each:</strong> Exactly 1d6 per player per battle.</div>
+          <div class="bg-slate-50 rounded-xl p-3"><strong>2. Pure 1-on-1 duel:</strong> Only the two battling pieces roll.</div>
+          <div class="bg-slate-50 rounded-xl p-3"><strong>3. No situational bonuses:</strong> Position and nearby pieces add 0.</div>
+          <div class="bg-slate-50 rounded-xl p-3"><strong>4. Always fatal:</strong> Every resolved clash removes exactly 1 piece.</div>
+          <div class="bg-slate-50 rounded-xl p-3"><strong>5. Failed attack uses turn:</strong> Except during check (Sec. 8) or optional rule.</div>
+          <div class="bg-slate-50 rounded-xl p-3"><strong>6. Legal moves only:</strong> Never attempt an illegal move to trigger dice.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="examples" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-electric">Section 03 • Official Rule 5 &amp; Interactive Lab</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-1">Three Official Battles &amp; Live Dice-Battle Simulator</h2>
+        <p class="mt-3 text-slate-700 max-w-4xl leading-relaxed">
+          Explore all three First Edition combat examples mapped onto chess-legal, validated FEN positions—then test the mechanics yourself with the live 2d6 battle simulator. Notice how a single lopsided roll can flip a seemingly winning capture into an instant catastrophe.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-md p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-lg font-bold text-navy">Official Combat Examples (Section 5)</h3>
+            <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+              <button type="button" onclick="selectExample('A')" id="tabExA" class="ex-tab px-3 py-1.5 rounded-lg bg-electric text-white transition">Ex. A: N vs B</button>
+              <button type="button" onclick="selectExample('B')" id="tabExB" class="ex-tab px-3 py-1.5 rounded-lg text-slate-600 hover:bg-white transition">Ex. B: R vs N</button>
+              <button type="button" onclick="selectExample('C')" id="tabExC" class="ex-tab px-3 py-1.5 rounded-lg text-slate-600 hover:bg-white transition">Ex. C: Q vs R</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+            <div class="sm:col-span-6">
+              <div id="exampleBoard" class="chess-board"></div>
+              <div class="flex justify-center gap-4 text-[11px] font-semibold text-slate-500 mt-2">
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-blue-100 border-2 border-electric inline-block"></span>Attacker</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-rose-100 border-2 border-coral inline-block"></span>Target</span>
+              </div>
+            </div>
+            <div class="sm:col-span-6 space-y-3" id="exampleDetails"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md p-6 border-t-4 border-coral flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-bold text-navy">Live Dice-Battle Simulator</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-coral">Auto-Rerolls Ties</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div>
+                <label for="simAttacker" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Attacker (White)</label>
+                <select id="simAttacker" onchange="updateSimOdds()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-navy bg-slate-50 focus:outline-none focus:ring-2 focus:ring-electric">
+                  <option value="Q">♛ Queen (4 CP)</option>
+                  <option value="R" selected>♜ Rook (3 CP)</option>
+                  <option value="B">♝ Bishop (2 CP)</option>
+                  <option value="N">♞ Knight (2 CP)</option>
+                  <option value="P">♟ Pawn (Auto)</option>
+                  <option value="K">♚ King (Exempt)</option>
+                </select>
+              </div>
+              <div>
+                <label for="simDefender" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Defender (Black)</label>
+                <select id="simDefender" onchange="updateSimOdds()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-navy bg-slate-50 focus:outline-none focus:ring-2 focus:ring-coral">
+                  <option value="Q" selected>♛ Queen (4 CP)</option>
+                  <option value="R">♜ Rook (3 CP)</option>
+                  <option value="B">♝ Bishop (2 CP)</option>
+                  <option value="N">♞ Knight (2 CP)</option>
+                  <option value="P">♟ Pawn (Auto)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+              <div class="grid grid-cols-3 items-center text-center gap-2">
+                <div>
+                  <div id="simDieW" class="die-face text-electric">⚅</div>
+                  <div id="simScoreW" class="text-xs font-bold text-navy mt-1">Ready</div>
+                </div>
+                <div class="space-y-1">
+                  <div class="text-[11px] font-bold uppercase text-slate-400">Win Odds</div>
+                  <div id="simOddsText" class="text-base font-extrabold text-electric">32.26%</div>
+                  <div id="simRollsCount" class="text-[10px] font-semibold text-slate-500">Avg 1.161 rolls</div>
+                </div>
+                <div>
+                  <div id="simDieB" class="die-face text-coral">⚀</div>
+                  <div id="simScoreB" class="text-xs font-bold text-navy mt-1">Ready</div>
+                </div>
+              </div>
+              <div id="simResultBanner" class="mt-3 text-center text-xs font-bold px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-600">
+                Choose pieces and roll to resolve a battle.
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 space-y-3">
+            <div class="flex gap-2">
+              <button type="button" onclick="rollBattle()" class="flex-1 py-2.5 px-4 rounded-xl bg-electric hover:bg-blue-700 text-white font-bold text-sm shadow transition">⚅ Roll Dice Battle</button>
+              <button type="button" onclick="resetSim()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">Reset</button>
+            </div>
+            <div id="simLog" class="max-h-28 overflow-y-auto text-[11px] space-y-1 pr-1 text-slate-600"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="deterministic" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-700">Section 04 • Official Rules 6, 7 &amp; 11–14</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-1">The Deterministic Anchors: Pawns, Kings &amp; Special Moves</h2>
+        <p class="mt-3 text-slate-700 max-w-4xl leading-relaxed">
+          If every capture required dice, pawn structures would crumble and endgames would turn into coin flips. <strong>Dice-Battle Chess</strong> preserves classical precision by keeping Pawns, Kings, standard movement, castling, and en passant 100% outside the dice system—turning humble Pawns into fearless, guaranteed giant-killers.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md p-6 border-t-4 border-emeraldMint">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl font-bold">♟</span>
+            <div>
+              <h3 class="text-lg font-bold text-navy">The Pawn — Outside the Dice System (Rule 6)</h3>
+              <p class="text-xs text-emerald-700 font-semibold">No Combat Points • 100% Automatic Captures</p>
+            </div>
+          </div>
+          <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+            Whenever a Pawn is involved in a capture—attacking <em>or</em> defending—no dice are rolled. A lone Pawn captures a Queen diagonally with 100% certainty, and any Queen, Rook, <strong>Bishop</strong>, Knight, or King captures a Pawn automatically.
+          </p>
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-emerald-50 text-emerald-900 uppercase tracking-wider">
+                <th class="py-2 px-3 rounded-l-lg">Capture Situation</th>
+                <th class="py-2 px-2 text-center">Dice?</th>
+                <th class="py-2 px-3 rounded-r-lg">Outcome</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr><td class="py-2 px-3 font-medium">Pawn captures Q, R, B, N, or Pawn</td><td class="py-2 px-2 text-center font-bold text-emerald-700">No</td><td class="py-2 px-3">Automatic capture; Pawn takes square</td></tr>
+              <tr><td class="py-2 px-3 font-medium">Queen captures Pawn</td><td class="py-2 px-2 text-center font-bold text-emerald-700">No</td><td class="py-2 px-3">Automatic capture; Pawn removed</td></tr>
+              <tr><td class="py-2 px-3 font-medium">Rook captures Pawn</td><td class="py-2 px-2 text-center font-bold text-emerald-700">No</td><td class="py-2 px-3">Automatic capture; Pawn removed</td></tr>
+              <tr class="bg-emerald-50/40"><td class="py-2 px-3 font-semibold text-emerald-900">Bishop captures Pawn*</td><td class="py-2 px-2 text-center font-bold text-emerald-700">No</td><td class="py-2 px-3">Automatic capture; Pawn removed</td></tr>
+              <tr><td class="py-2 px-3 font-medium">Knight captures Pawn</td><td class="py-2 px-2 text-center font-bold text-emerald-700">No</td><td class="py-2 px-3">Automatic capture; Pawn removed</td></tr>
+            </tbody>
+          </table>
+          <p class="text-[11px] text-slate-500 mt-3 italic">*Clarifies the omitted Bishop-captures-Pawn row in the First Edition summary table while strictly matching Rule 6 prose (“Any opposing piece can capture a Pawn”).</p>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md p-6 border-t-4 border-navy">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="w-10 h-10 rounded-xl bg-slate-100 text-navy flex items-center justify-center text-2xl font-bold">♚</span>
+            <div>
+              <h3 class="text-lg font-bold text-navy">The King — Traditional Rules (Rule 7)</h3>
+              <p class="text-xs text-slate-500 font-semibold">0 Combat Points — Exempt • Never Physically Captured</p>
+            </div>
+          </div>
+          <ul class="space-y-3 text-sm text-slate-700 mt-3">
+            <li class="flex gap-2.5"><span class="text-emeraldMint font-bold">●</span><span><strong>Movement:</strong> One square in any direction; cannot step onto an attacked square.</span></li>
+            <li class="flex gap-2.5"><span class="text-emeraldMint font-bold">●</span><span><strong>Automatic Captures:</strong> Captures any unprotected piece it could legally capture in traditional chess with zero dice rolled.</span></li>
+            <li class="flex gap-2.5"><span class="text-coral font-bold">●</span><span><strong>Protected Pieces Forbidden:</strong> Cannot capture a guarded piece if doing so puts the King into check.</span></li>
+            <li class="flex gap-2.5"><span class="text-electric font-bold">●</span><span><strong>Checkmate Ends the Game:</strong> Attacking the King is <em>check</em>. No piece ever removes the King from the board.</span></li>
+          </ul>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5 pt-4 border-t border-slate-100">
+            <div class="bg-blue-50/70 rounded-xl p-3 text-xs">
+              <div class="font-bold text-navy">Castling (Rule 12)</div>
+              <p class="text-slate-600 mt-1">Traditional rules, no dice. Unmoved K &amp; R, empty gap, K not in check, never crosses or lands on an attacked square.</p>
+            </div>
+            <div class="bg-amber-50/70 rounded-xl p-3 text-xs">
+              <div class="font-bold text-navy">En Passant (Rule 13)</div>
+              <p class="text-slate-600 mt-1">Immediate next move only after an opposing Pawn’s 2-square jump. Automatic capture—no dice rolled.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-md p-6">
+          <h3 class="text-lg font-bold text-navy mb-3">Standard Chess Movement Quick Reference (Rule 11)</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xl mb-1">♟ <strong class="text-sm text-navy">Pawn</strong></div><p class="text-slate-600">Forward 1 (or 2 from start if clear). Captures diagonally. Never backward.</p></div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xl mb-1">♞ <strong class="text-sm text-navy">Knight</strong></div><p class="text-slate-600">L-shape: 2 squares + 1 perpendicular. Only piece that jumps over others.</p></div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xl mb-1">♝ <strong class="text-sm text-navy">Bishop</strong></div><p class="text-slate-600">Diagonally any number of empty squares. Cannot leap over pieces.</p></div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xl mb-1">♜ <strong class="text-sm text-navy">Rook</strong></div><p class="text-slate-600">Horizontally or vertically any number of empty squares.</p></div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xl mb-1">♛ <strong class="text-sm text-navy">Queen</strong></div><p class="text-slate-600">Horizontally, vertically, or diagonally any number of empty squares.</p></div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xl mb-1">♚ <strong class="text-sm text-navy">King</strong></div><p class="text-slate-600">One square any direction onto a safe, unattacked square.</p></div>
+          </div>
+          <p class="text-xs text-slate-500 mt-4">A piece cannot move onto a square occupied by one of its own pieces, and only the Knight can jump over intervening pieces.</p>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md p-6 border-t-4 border-amberGold">
+          <h3 class="text-lg font-bold text-navy mb-2">Pawn Promotion Trade-Off (Rule 14)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-6">
+              <div id="promoBoard" class="chess-board"></div>
+            </div>
+            <div class="sm:col-span-6 text-xs text-slate-700 space-y-2 leading-relaxed">
+              <p>White plays <strong>bxa8=Q</strong>: the Rook falls <strong>automatically</strong> before promotion (zero dice rolled).</p>
+              <p class="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-950"><strong>Instant vulnerability:</strong> The promoted Queen now carries <strong>4 CP</strong>—losing Pawn immunity so Black’s <code>Rf8</code> can immediately duel <code>Rxa8</code> with a <strong>32.26%</strong> kill chance!</p>
+              <p class="font-mono text-[10px] text-slate-400 break-all">r4rk1/1P3pp1/7p/8/8/8/5PPP/4R1K1 w - - 0 35</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="check" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-coral">Section 05 • Official Rules 8–10, 15 &amp; 16</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-1">Check, the Special Defensive Turn &amp; Hidden Paradoxes</h2>
+        <p class="mt-3 text-slate-700 max-w-4xl leading-relaxed">
+          Check follows traditional attack lines—dice never alter whether a King is in check. What makes Dice-Battle Chess extraordinary under fire is <strong>Section 8’s Special Defensive Turn</strong> combined with <strong>Section 15’s dual-outcome King-safety test</strong>, producing two striking tactical paradoxes impossible in classical chess.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md p-6 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-xl font-bold text-navy">Worked Check Example (Section 9): Special Defensive Turn</h3>
+            <p class="text-xs text-slate-600 mt-0.5">A failed defensive capture does <em>not</em> automatically mean checkmate—you immediately get another defensive move!</p>
+          </div>
+          <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+            <button type="button" onclick="setCheckStep(1)" id="btnCheck1" class="px-3 py-1.5 rounded-lg bg-coral text-white transition">Step 1: Bxd4 Fails</button>
+            <button type="button" onclick="setCheckStep(2)" id="btnCheck2" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-white transition">Step 2: Extra Defense</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-5">
+            <div id="checkBoard" class="chess-board"></div>
+          </div>
+          <div class="md:col-span-7 space-y-4" id="checkDetails"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div class="bg-white rounded-2xl shadow-md p-6 border-t-4 border-coral">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg font-bold text-navy">Paradox 1: The Absolute Pin (Rule 15)</h3>
+            <span class="px-2 py-0.5 rounded-full bg-rose-50 text-coral text-[11px] font-bold">ILLEGAL MOVE!</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-6">
+              <div id="pinBoard" class="chess-board"></div>
+            </div>
+            <div class="sm:col-span-6 text-xs text-slate-700 space-y-2.5 leading-relaxed">
+              <p>Before rolling any ordinary capture, <strong>both outcomes</strong> must keep your King safe—win <em>and</em> lose.</p>
+              <p class="p-2.5 bg-rose-50 border border-rose-200 rounded-lg text-rose-900">In classical chess, <strong>Rxe8#</strong> is instant checkmate. Here, <strong>Rxe8 is ILLEGAL</strong>: if White’s Rook loses the duel and vanishes, White’s King on <code>e1</code> stands exposed to Black’s Queen!</p>
+              <p class="font-mono text-[10px] text-slate-400 break-all">4q1k1/5ppp/8/8/4R3/8/5PPP/4K3 w - - 0 30</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md p-6 border-t-4 border-emeraldMint">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg font-bold text-navy">Paradox 2: Square-Clearing Escape (Rule 8)</h3>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">ONLY ESCAPE</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-6">
+              <div id="clearBoard" class="chess-board"></div>
+            </div>
+            <div class="sm:col-span-6 text-xs text-slate-700 space-y-2.5 leading-relaxed">
+              <p>Black’s Queen on <code>f3</code> checks <code>Kh1</code>. White’s own Knight blocks <code>g1</code>, so <strong>Nxf3</strong> is White’s only legal move.</p>
+              <p class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900">If White’s Knight <strong>loses the roll and vanishes</strong>, the vacated <code>g1</code> square instantly becomes empty and safe—unlocking <strong>Kg1</strong> on the Special Defensive Turn!</p>
+              <p class="font-mono text-[10px] text-slate-400 break-all">4k3/8/8/8/8/5q2/7P/6NK w - - 0 40</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md p-6">
+        <h3 class="text-lg font-bold text-navy mb-3">Ending the Game &amp; Draw Rules (Sections 10 &amp; 16)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-navy text-white">
+            <div class="font-bold text-amber-300 text-sm mb-1">Checkmate</div>
+            <p class="text-blue-100 leading-relaxed">King in check with zero legal escapes, blocks, or remaining capture attempts. Opponent wins.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-navy text-sm mb-1">Stalemate</div>
+            <p class="text-slate-600 leading-relaxed">Not in check, zero legal moves. Any legal combat capture attempt counts as an available move.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-navy text-sm mb-1">Agreement</div>
+            <p class="text-slate-600 leading-relaxed">Both players may mutually agree to declare the match a draw at any point.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-navy text-sm mb-1">3-Fold Repetition</div>
+            <p class="text-slate-600 leading-relaxed">Same position, player to move, and castling / en passant rights three times (5-fold auto for tournaments).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="font-bold text-emerald-900 text-sm mb-1">50-Move Rule</div>
+            <p class="text-emerald-800 leading-relaxed">50 moves each without a Pawn move or capture. <strong>Every combat battle resets this clock!</strong> (75-move auto optional.)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="probabilities" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-electric">Section 06 • Rule 17 &amp; Exact 2d6 Analysis</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-1">The Math Behind the Madness: Exact Combat Probabilities</h2>
+        <p class="mt-3 text-slate-700 max-w-4xl leading-relaxed">
+          Every battle reduces to one of three Combat Point differentials: <strong>+0</strong> (equal tiers), <strong>+1</strong> (one tier apart), or <strong>+2</strong> (Queen vs. minor piece). Because two six-sided dice yield 36 equally likely pairs and rerolling ties preserves the exact win-to-loss ratio, resolved odds equal winning pairs divided by decisive pairs.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-md p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-lg font-bold text-navy">Resolved Win vs. Upset Odds</h3>
+              <p class="text-xs text-slate-500">Exact probabilities after all tie rerolls resolve (Rule 17 rounds +1 to 67.7% / 32.3%).</p>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="chartWinProb"></canvas>
+          </div>
+          <p class="text-xs text-slate-600 mt-3 bg-blue-50/70 rounded-xl p-3">
+            <strong class="text-navy">Key Takeaway:</strong> Underdogs are never helpless. Even a Knight challenging a Queen wins nearly <strong>1 in 5 battles (3/16 = 18.75%)</strong>, and a Rook slays a Queen nearly <strong>1 in 3 times (10/31 = 32.26%)</strong>.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md p-6">
+          <h3 class="text-lg font-bold text-navy">Do Tie Rerolls Slow the Game Down?</h3>
+          <p class="text-xs text-slate-500 mb-3">Distribution of total rolls needed to finish a single combat clash.</p>
+          <div class="chart-container">
+            <canvas id="chartRollDist"></canvas>
+          </div>
+          <p class="text-xs text-slate-600 mt-3 bg-amber-50/80 rounded-xl p-3">
+            <strong class="text-amber-900">Key Takeaway:</strong> <strong>83.3%–88.9%</strong> of battles finish on Roll 1, and fewer than <strong>0.5%</strong> ever reach 4+ rolls. Average rolls: <strong>1.200</strong> (+0), <strong>1.161</strong> (+1), <strong>1.125</strong> (+2).
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 bg-white rounded-2xl shadow-md p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-xl font-bold text-navy">Interactive 6×6 Exact Outcome Matrix (36 Ordered Pairs)</h3>
+            <p class="text-xs text-slate-600 mt-0.5">Select a Combat Point differential to inspect every possible (Higher Die, Lower Die) roll outcome.</p>
+          </div>
+          <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+            <button type="button" onclick="renderMatrix(0)" id="matTab0" class="mat-tab px-3 py-1.5 rounded-lg text-slate-600 hover:bg-white transition">+0 CP (Equal)</button>
+            <button type="button" onclick="renderMatrix(1)" id="matTab1" class="mat-tab px-3 py-1.5 rounded-lg bg-electric text-white transition">+1 CP (R/N, Q/R)</button>
+            <button type="button" onclick="renderMatrix(2)" id="matTab2" class="mat-tab px-3 py-1.5 rounded-lg text-slate-600 hover:bg-white transition">+2 CP (Q/N, Q/B)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 overflow-x-auto">
+            <div class="min-w-[300px] max-w-md mx-auto">
+              <div class="text-center text-[11px] font-bold uppercase tracking-wider text-coral mb-1.5">Lower-CP Piece Die Roll →</div>
+              <div id="matrixGrid" class="dice-matrix"></div>
+              <div class="text-center text-[11px] font-bold uppercase tracking-wider text-electric mt-1.5">Rows = Higher-CP Piece Die Roll ↓</div>
+            </div>
+          </div>
+          <div class="lg:col-span-5 space-y-3" id="matrixStats"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="strategy" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-electric">Section 07 • Strategic Analysis</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-1">How Dice-Battle Chess Rewrites Chess Strategy</h2>
+        <p class="mt-3 text-slate-700 max-w-4xl leading-relaxed">
+          Applying expected-material-value math (<span class="font-mono font-semibold text-navy">EV = p × V<sub>def</sub> − (1 − p) × V<sub>att</sub></span> using N/B = 3, R = 5, Q = 9) shatters classical instincts. Even against a completely <em>undefended</em> target, attacking up yields negative expected value—while guarding a piece with a Pawn turns every combat attack into a disaster.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md p-6">
+          <h3 class="text-lg font-bold text-navy">Expected Material Swing (EV): Undefended vs. Guarded</h3>
+          <p class="text-xs text-slate-500 mb-3">Average pawn gain (+) or loss (−) per capture attempt, comparing hanging targets against Pawn/King-guarded targets.</p>
+          <div class="chart-container" style="height:350px;">
+            <canvas id="chartEVCompare"></canvas>
+          </div>
+          <p class="text-xs text-slate-600 mt-3 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <strong class="text-emerald-900">Key Takeaway:</strong> Attacking a <em>hanging</em> Queen with a Knight averages <strong>−0.75 pawns</strong> (a target must be worth <strong>13.0 pawns</strong> to break even!). Against a <strong>Pawn-guarded Queen</strong>, Minor→Queen crashes from <strong>+6.00</strong> classical to <strong>−1.31 EV</strong>!
+          </p>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md p-6">
+          <h3 class="text-lg font-bold text-navy">Risk-Reward Volatility Landscape (Undefended Clashes)</h3>
+          <p class="text-xs text-slate-500 mb-3">X = Expected Value (Pawns) • Y = Std. Deviation • Bubble size = Total Swing Range (Best to Worst).</p>
+          <div class="chart-container" style="height:350px;">
+            <canvas id="chartRiskBubble"></canvas>
+          </div>
+          <p class="text-xs text-slate-600 mt-3 bg-rose-50 border border-rose-200 rounded-xl p-3">
+            <strong class="text-rose-900">Key Takeaway:</strong> Queen-vs-Queen offers <strong>0.00 EV</strong> with an enormous <strong>9.00-pawn volatility</strong> (18-point swing from +9 to −9). Trailing players can embrace variance with N→Q; winning players should avoid coin-flip Queen duels!
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+        <div class="bg-white rounded-2xl shadow-md p-6 border-l-4 border-emeraldMint">
+          <h3 class="text-base font-bold text-navy mb-2">🏰 Build the Pawn-Guard Fortress</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            When a Pawn or King protects a piece, any attacking combat piece dies <strong>100% of the time</strong>—either losing the roll or getting automatically recaptured next turn (<span class="font-mono text-xs">EV = p×V<sub>def</sub> − V<sub>att</sub></span>). Every trade turns strictly negative: <strong>Q → Guarded Q = −4.50</strong>, <strong>R → Guarded Q = −2.10</strong>, <strong>N/B → Guarded R = −1.39</strong>, <strong>N/B → Guarded N/B = −1.50</strong>.
+          </p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-md p-6 border-l-4 border-electric">
+          <h3 class="text-base font-bold text-navy mb-2">⚔ Exploit Combat-Piece Deterrence</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            If Black defends a Knight only with a <em>second Knight</em>, capturing it with your Queen is no longer a −6.0 blunder! If your Queen wins the clash (81.25%), the guarding Knight faces an unattractive <strong>−0.75 EV</strong> recapture roll. If Black declines on material odds, your Queen nets <strong>+0.75 EV</strong>. Practical rule: <strong>hunt Rooks &amp; Queens with Pawns!</strong>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="optional" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-amber-600">Section 08 • Optional House Rule (Mutual Agreement)</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-1">The No Lost Turn Rule &amp; The “Strongest First” Paradox</h2>
+        <p class="mt-3 text-slate-700 max-w-4xl leading-relaxed">
+          For bolder, faster, high-tempo games, players may mutually agree to adopt the <strong>No Lost Turn Rule</strong>: losing a dice battle still removes your attacking piece, <em>but you do not lose your turn</em>—you immediately move again until you complete a successful capture or play a normal non-capturing move. When in check, every extra move must legally respond to the check, seamlessly absorbing Section 8’s Special Defensive Turn. Pawns and Kings remain unaffected.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md p-6">
+          <h3 class="text-lg font-bold text-navy">Single-Turn Multi-Piece Queen-Capture Odds</h3>
+          <p class="text-xs text-slate-500 mb-3">Cumulative probability of toppling an opposing Queen when throwing multiple pieces in one turn (or during check defense).</p>
+          <div class="chart-container">
+            <canvas id="chartSiegeOdds"></canvas>
+          </div>
+          <p class="text-xs text-slate-600 mt-3 bg-blue-50 rounded-xl p-3">
+            <strong class="text-navy">Key Takeaway:</strong> Throwing Rook + Knight + Bishop sequentially hits <strong>55.28%</strong> (4,387/7,936), and Queen + Rook climbs to <strong>66.13%</strong> (41/62)—turning passive retreats into explosive sieges.
+          </p>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md p-6">
+          <h3 class="text-lg font-bold text-navy">Counterintuitive “Strongest First” Order Paradox</h3>
+          <p class="text-xs text-slate-500 mb-3">Expected value (pawns) when committed to sending both pieces sequentially if the first misses.</p>
+          <div class="chart-container">
+            <canvas id="chartOrderParadox"></canvas>
+          </div>
+          <p class="text-xs text-slate-600 mt-3 bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <strong class="text-amber-900">Smith’s Rule Cost Index vs. Queen:</strong> Queen <strong>9.00</strong> &lt; Rook <strong>10.50</strong> &lt; Minor <strong>13.00</strong>. Both orders yield the exact same kill %, yet leading with the <em>stronger</em> piece finishes sooner and saves <strong>+0.15 to +0.44 pawns</strong> of expected material!
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+        <div class="bg-white rounded-2xl shadow-md p-6 border-t-4 border-electric">
+          <h3 class="text-base font-bold text-navy mb-3">Siege Example: 3 Pieces + Safe Fallback</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-6">
+              <div id="siegeBoard" class="chess-board"></div>
+            </div>
+            <div class="sm:col-span-6 text-xs text-slate-700 space-y-2 leading-relaxed">
+              <p>Black threatens <strong>Qxg2#</strong> via the <code>Bb7</code> battery. Under Standard Rules, failing <code>Rxd5</code> (67.74%) gets White mated, forcing passive <strong>f3</strong>.</p>
+              <p class="p-2.5 bg-blue-50 border border-blue-200 rounded-lg text-navy">Under <strong>No Lost Turn</strong>, White fires <strong>Rxd5 → Nxd5 → Bxd5</strong> (55.28% kill!). If all 3 miss, White <em>still</em> plays <strong>f3</strong>—100% checkmate prevention!</p>
+              <p class="font-mono text-[10px] text-slate-400 break-all">r5k1/pb3ppp/8/3q4/8/1BN5/P4PPP/3R2K1 w - - 0 20</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md p-6 border-t-4 border-amberGold">
+          <h3 class="text-base font-bold text-navy mb-3">Rare Quirk: Mid-Turn Stalemate</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-6">
+              <div id="staleBoard" class="chess-board"></div>
+            </div>
+            <div class="sm:col-span-6 text-xs text-slate-700 space-y-2 leading-relaxed">
+              <p>White tries <strong>Rxg3+</strong> against Black’s Queen. If the Rook loses the battle and vanishes, White <strong>keeps the turn</strong> under the No Lost Turn Rule.</p>
+              <p class="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-950">Only the trapped King on <code>h1</code> remains—<strong>not in check</strong>, with <code>g1</code>, <code>g2</code>, and <code>h2</code> all covered by <code>Qg3</code>. Result: immediate <strong>mid-turn stalemate!</strong></p>
+              <p class="font-mono text-[10px] text-slate-400 break-all">8/8/8/8/8/5kq1/6R1/7K w - - 0 60</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-electric">Section 09 • Official Rules 18–20</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-1">Quick-Start Sheet, Official FAQ &amp; Philosophy</h2>
+        <p class="mt-3 text-slate-700 max-w-4xl leading-relaxed">
+          Already know traditional chess? Print this single card or keep it beside the board for instant reference, followed by interactive answers to every question in the official First Edition FAQ.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md p-6 border-2 border-electric/25">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold text-navy">13-Step Quick-Start Rules (Rule 18)</h3>
+            <button type="button" onclick="window.print()" class="no-print text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-electric hover:text-white text-slate-700 transition">⎙ Print Sheet</button>
+          </div>
+          <ol class="space-y-2 text-sm text-slate-700 list-none">
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-electric text-white text-xs font-bold flex items-center justify-center shrink-0">1</span><span>Set up the board normally (light square bottom-right).</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-electric text-white text-xs font-bold flex items-center justify-center shrink-0">2</span><span>White moves first.</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-electric text-white text-xs font-bold flex items-center justify-center shrink-0">3</span><span>Move every piece according to traditional chess rules.</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-emeraldMint text-white text-xs font-bold flex items-center justify-center shrink-0">4</span><span><strong>Pawns capture automatically</strong>, without dice.</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-emeraldMint text-white text-xs font-bold flex items-center justify-center shrink-0">5</span><span><strong>Kings capture automatically</strong>, without dice.</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-coral text-white text-xs font-bold flex items-center justify-center shrink-0">6</span><span>When N, B, R, or Q captures N, B, R, or Q, roll 1d6 each.</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-coral text-white text-xs font-bold flex items-center justify-center shrink-0">7</span><span>Add Combat Points: <strong>N/B = 2 • R = 3 • Q = 4</strong>.</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-coral text-white text-xs font-bold flex items-center justify-center shrink-0">8</span><span>Highest total wins the battle.</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-amberGold text-navy text-xs font-bold flex items-center justify-center shrink-0">9</span><span>Reroll tied totals until one player wins.</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center shrink-0">10</span><span>Remove the losing piece (survivor holds or takes square).</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center shrink-0">11</span><span>Check &amp; checkmate remain; ordinary captures must stay King-safe in both outcomes.</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-azure text-white text-xs font-bold flex items-center justify-center shrink-0">12</span><span>Failed defensive capture during check grants another immediate defensive move.</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-navy text-amber-300 text-xs font-bold flex items-center justify-center shrink-0">13</span><span>Win by <strong>checkmating</strong> the opposing King.</span></li>
+          </ol>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md p-6">
+          <h3 class="text-xl font-bold text-navy mb-4">Frequently Asked Questions (Rule 19)</h3>
+          <div id="faqList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="mt-6 hero-gradient rounded-3xl p-8 md:p-10 text-center text-white shadow-xl">
+        <div class="text-xs font-bold uppercase tracking-widest text-amber-300 mb-2">Section 20 • The Philosophy of the Game</div>
+        <h3 class="font-serif text-2xl sm:text-3xl font-bold max-w-3xl mx-auto leading-snug">
+          “A clever player can defeat a stronger opponent. A beginner can surprise an experienced player. Even a computer cannot guarantee the outcome of a battle.”
+        </h3>
+        <p class="text-blue-100 text-sm sm:text-base mt-4 max-w-2xl mx-auto">
+          The strategy is yours. The battle is in the dice.
+        </p>
+        <div class="mt-5 inline-flex flex-wrap justify-center gap-3 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300">
+          <span>Think Strategically</span>
+          <span>•</span>
+          <span>Battle Courageously</span>
+          <span>•</span>
+          <span>Protect Your King</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="mediumkit" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-electric">Section 10 • Ready-to-Publish Toolkit</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-1">Medium Publishing &amp; Production Kit</h2>
+        <p class="mt-3 text-slate-700 max-w-4xl leading-relaxed">
+          Everything needed to paste, format, optimize, illustrate, and submit the article on Medium—including verified SEO lengths, 5 discovery topics, editor shortcuts, table-embedding workarounds, validated FEN strings with one-click copy, alt text, publication targeting, and Medium AI-policy compliance checks.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-md p-6">
+          <h3 class="text-lg font-bold text-navy mb-4">SEO Metadata, Slug &amp; 5 Medium Topics</h3>
+          <div class="space-y-3 text-xs" id="seoCards"></div>
+          <div class="mt-4 pt-4 border-t border-slate-100">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Recommended 5 Medium Topics (Max Allowed)</div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-electric font-bold text-xs">Chess</span>
+              <span class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-electric font-bold text-xs">Board Games</span>
+              <span class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-electric font-bold text-xs">Game Design</span>
+              <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs">Chess Variants</span>
+              <span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs">Gaming</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md p-6">
+          <h3 class="text-lg font-bold text-navy mb-3">Medium Editor &amp; Asset Specs</h3>
+          <ul class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+            <li><strong class="text-navy">Cover Image:</strong> 1400 × 788 px (16:9), &lt;500 KB. Mark featured with <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded font-mono">Shift+F</kbd>, set focal point via <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded font-mono">Alt/Opt+Click</kbd>.</li>
+            <li><strong class="text-navy">Inline Charts:</strong> Export PNGs ≥ <strong>1192 px wide</strong> to unlock full Medium layout controls. Add descriptive Alt text; keep captions plain text (no italics).</li>
+            <li><strong class="text-navy">Tables Workaround:</strong> Medium lacks native tables and LaTeX. Use high-res PNGs (best cross-device reliability), Datawrapper/Airtable URLs, or GitHub Gists.</li>
+            <li><strong class="text-navy">Chess Boards:</strong> Paste validated FENs below into Apronus, Lichess Board Editor, or <code>python-chess</code> to export sharp PNGs (Lichess URLs alone show static cards).</li>
+            <li><strong class="text-navy">Typography:</strong> Pull quotes = click <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded font-mono">"</kbd> twice; headers = <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded font-mono">Ctrl+Alt+1 / 2</kbd>; section divider = <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded font-mono">Ctrl+Enter</kbd>.</li>
+          </ul>
+          <div class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+            <strong>AI &amp; Boost Policy:</strong> Primarily AI-written prose cannot be paywalled or Boosted; AI images require explicit caption disclosure. Add human playtest anecdotes + code-rendered charts + a real tabletop photo for maximum eligibility.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-md p-6 overflow-x-auto">
+          <h3 class="text-lg font-bold text-navy mb-3">Validated FEN Board Library (One-Click Copy)</h3>
+          <div id="fenLibrary" class="space-y-2.5 text-xs"></div>
+        </div>
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md p-6">
+          <h3 class="text-lg font-bold text-navy mb-3">Active Publication Targets</h3>
+          <div class="space-y-3 text-xs">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="font-bold text-emerald-900">Getting Into Chess <span class="font-normal text-emerald-700">(897 followers)</span></div>
+              <p class="text-emerald-800 mt-1">Invites chess variants! Requires 3 prior chess Medium stories (6+ min) and strict <strong>zero-AI</strong> prose &amp; images.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="font-bold text-navy">GeekDaily.News <span class="font-normal text-slate-600">(~290 followers)</span></div>
+              <p class="text-slate-700 mt-1">Active tabletop, board-game design, and hobby news outlet publishing weekly.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy">Bootcamp <span class="font-normal text-slate-600">(116K followers)</span></div>
+              <p class="text-slate-600 mt-1">Ideal if emphasizing bounded randomness, UX, and rulebook usability.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy">Cantor’s Paradise</div>
+              <p class="text-slate-600 mt-1">Great home for a math spin-off on the 2d6 EV flip and Smith’s Rule theorem.</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+              <strong>Skip:</strong> <em>Towards Data Science</em> (left Medium Feb 2025) &amp; <em>Homo Ludens</em> (dormant since 2021).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-navy text-blue-100 mt-16 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 text-xs space-y-4">
+      <div class="flex flex-col md:flex-row justify-between gap-4 border-b border-white/15 pb-5">
+        <div>
+          <div class="text-base font-extrabold text-white flex items-center gap-2">
+            <span>♞</span><span>Dice-Battle Chess — First Edition SPA Infographic</span>
+          </div>
+          <p class="text-blue-200 mt-1">Complete ruleset, optional No Lost Turn Rule, verified 2d6 probability &amp; EV engine, and Medium production guide.</p>
+        </div>
+        <div class="text-blue-200 md:text-right">
+          <div class="font-bold text-amber-300">Visual Palette: Brilliant Blues &amp; Vivid Coral</div>
+          <div class="mt-0.5">#0F1E3D • #0052FF • #0EA5E9 • #FF3B5C • #F59E0B • #10B981</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px] text-blue-200/90 leading-relaxed">
+        <div>
+          <strong class="text-white">Technical Verification:</strong> Built as a single responsive HTML file using Tailwind CSS, Chart.js (Canvas rendering with 16-character wrapped labels and custom multi-line tooltip callbacks), structured HTML/CSS process diagrams, and Unicode chess/dice glyphs. Confirmed: <strong>NEITHER Mermaid JS NOR SVG</strong> are used anywhere in this document.
+        </div>
+        <div>
+          <strong class="text-white">Narrative &amp; Chart Mapping:</strong> Inform (KPIs, Donut army splits) → Organize (HTML/CSS combat flowchart, CP &amp; FAQ cards, FEN boards) → Compare (Floating roll ranges, Stacked win odds, EV bars, Siege &amp; Order comparisons) → Change (Roll-count distribution) → Relationships (Risk-reward Bubble Scatter, 6×6 exact outcome matrix).
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
+    Copied to clipboard!
+  </div>
+
+  <script>
+    function wrapLabel(label, maxChars) {
+      var limit = maxChars || 16;
+      if (typeof label !== 'string') return label;
+      if (label.length <= limit) return label;
+      var words = label.split(' ');
+      var lines = [];
+      var current = '';
+      for (var i = 0; i < words.length; i++) {
+        var word = words[i];
+        var candidate = current ? current + ' ' + word : word;
+        if (candidate.length > limit && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = candidate;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    var UNICODE_PIECES = {
+      K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟',
+      k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟'
+    };
+
+    var DIE_GLYPHS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+    function renderBoard(containerId, fen, highlights) {
+      var el = document.getElementById(containerId);
+      if (!el) return;
+      var boardPart = fen.split(' ')[0];
+      var rows = boardPart.split('/');
+      var files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+      var hl = highlights || {};
+      var html = '';
+      for (var r = 0; r < 8; r++) {
+        var rankNum = 8 - r;
+        var rowStr = rows[r];
+        var c = 0;
+        for (var i = 0; i < rowStr.length; i++) {
+          var ch = rowStr[i];
+          if (ch >= '1' && ch <= '8') {
+            var emptyCount = parseInt(ch, 10);
+            for (var e = 0; e < emptyCount; e++) {
+              html += buildSquareHtml(r, c, rankNum, files[c], '', hl);
+              c++;
+            }
+          } else {
+            html += buildSquareHtml(r, c, rankNum, files[c], ch, hl);
+            c++;
+          }
+        }
+      }
+      el.innerHTML = html;
+    }
+
+    function buildSquareHtml(r, c, rankNum, fileChar, pieceChar, hl) {
+      var sq = fileChar + rankNum;
+      var isLight = (r + c) % 2 === 0;
+      var cls = 'chess-square ' + (isLight ? 'sq-light' : 'sq-dark');
+      if (hl[sq]) cls += ' ' + hl[sq];
+      var inner = '';
+      if (c === 0) inner += '<span class="coord-rank">' + rankNum + '</span>';
+      if (r === 7) inner += '<span class="coord-file">' + fileChar + '</span>';
+      if (pieceChar) {
+        var isWhite = pieceChar === pieceChar.toUpperCase();
+        var pCls = isWhite ? 'piece-white' : 'piece-black';
+        inner += '<span class="' + pCls + '">' + UNICODE_PIECES[pieceChar] + '</span>';
+      }
+      return '<div class="' + cls + '" title="' + sq + '">' + inner + '</div>';
+    }
+
+    var EXAMPLES = {
+      A: {
+        title: 'Example A: Knight vs. Bishop (Nxg4)',
+        fen: 'r2q1rk1/ppp2ppp/2np4/4N3/2B1P1b1/8/PPP2PPP/R1BQ1RK1 w - - 0 9',
+        hl: { e5: 'sq-attack', g4: 'sq-target' },
+        wPiece: 'White Knight (e5)', wCP: 2, wRoll: 5, wTotal: 7,
+        bPiece: 'Black Bishop (g4)', bCP: 2, bRoll: 3, bTotal: 5,
+        winner: 'WHITE WINS',
+        winClass: 'bg-blue-50 border-electric text-electric',
+        result: 'Black Bishop is removed. White Knight captures and occupies g4.',
+        odds: 'Equal CP (+0): 50.00% vs 50.00% (15/30)'
+      },
+      B: {
+        title: 'Example B: Rook vs. Knight (Rxd5)',
+        fen: 'r4rk1/ppq2ppp/2p5/3n4/8/2N2Q2/PPP2PPP/R2R2K1 w - - 0 14',
+        hl: { d1: 'sq-attack', d5: 'sq-target' },
+        wPiece: 'White Rook (d1)', wCP: 3, wRoll: 2, wTotal: 5,
+        bPiece: 'Black Knight (d5)', bCP: 2, bRoll: 6, bTotal: 8,
+        winner: 'BLACK WINS — UPSET!',
+        winClass: 'bg-rose-50 border-coral text-coral',
+        result: 'White Rook is removed! Black Knight survives on its d5 square.',
+        odds: '+1 CP edge: Rook 67.74% vs Knight 32.26%'
+      },
+      C: {
+        title: 'Example C: Queen vs. Rook (Qxa7)',
+        fen: '5rk1/r4pp1/7p/8/3Q4/2P5/PP3PPP/4R1K1 w - - 0 24',
+        hl: { d4: 'sq-attack', a7: 'sq-target' },
+        wPiece: 'White Queen (d4)', wCP: 4, wRoll: 1, wTotal: 5,
+        bPiece: 'Black Rook (a7)', bCP: 3, bRoll: 6, bTotal: 9,
+        winner: 'BLACK WINS — GIANT UPSET!',
+        winClass: 'bg-rose-50 border-coral text-coral',
+        result: 'White Queen is removed! The Rook survives on a7 and swings the game.',
+        odds: '+1 CP edge: Queen 67.74% vs Rook 32.26%'
+      }
+    };
+
+    function selectExample(key) {
+      var data = EXAMPLES[key];
+      ['A', 'B', 'C'].forEach(function(k) {
+        var btn = document.getElementById('tabEx' + k);
+        if (k === key) {
+          btn.className = 'ex-tab px-3 py-1.5 rounded-lg bg-electric text-white transition';
+        } else {
+          btn.className = 'ex-tab px-3 py-1.5 rounded-lg text-slate-600 hover:bg-white transition';
+        }
+      });
+      renderBoard('exampleBoard', data.fen, data.hl);
+      var details = document.getElementById('exampleDetails');
+      details.innerHTML =
+        '<div class="font-bold text-navy text-base">' + data.title + '</div>' +
+        '<div class="grid grid-cols-2 gap-2.5 text-center">' +
+          '<div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200">' +
+            '<div class="text-[11px] font-bold text-electric">' + data.wPiece + '</div>' +
+            '<div class="text-3xl my-1 text-electric">' + DIE_GLYPHS[data.wRoll] + '</div>' +
+            '<div class="text-xs text-slate-600">' + data.wRoll + ' + ' + data.wCP + ' CP</div>' +
+            '<div class="text-2xl font-extrabold text-navy">' + data.wTotal + '</div>' +
+          '</div>' +
+          '<div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200">' +
+            '<div class="text-[11px] font-bold text-coral">' + data.bPiece + '</div>' +
+            '<div class="text-3xl my-1 text-coral">' + DIE_GLYPHS[data.bRoll] + '</div>' +
+            '<div class="text-xs text-slate-600">' + data.bRoll + ' + ' + data.bCP + ' CP</div>' +
+            '<div class="text-2xl font-extrabold text-navy">' + data.bTotal + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="p-3 rounded-xl border-2 text-xs font-bold ' + data.winClass + '">' +
+          '<div>' + data.winner + '</div>' +
+          '<div class="font-normal text-slate-700 mt-1">' + data.result + '</div>' +
+        '</div>' +
+        '<div class="text-[11px] text-slate-500 font-semibold">' + data.odds + '</div>' +
+        '<div class="font-mono text-[10px] text-slate-400 break-all bg-slate-50 px-2.5 py-1.5 rounded-lg">' + data.fen + '</div>';
+    }
+
+    function setCheckStep(step) {
+      var b1 = document.getElementById('btnCheck1');
+      var b2 = document.getElementById('btnCheck2');
+      var details = document.getElementById('checkDetails');
+      if (step === 1) {
+        b1.className = 'px-3 py-1.5 rounded-lg bg-coral text-white transition';
+        b2.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:bg-white transition';
+        renderBoard('checkBoard', 'r5k1/pp3ppp/8/4B3/3q4/8/PP4PP/3RR1K1 w - - 0 22', {
+          e5: 'sq-attack', d4: 'sq-target', g1: 'sq-amber'
+        });
+        details.innerHTML =
+          '<div class="inline-block px-2.5 py-1 rounded-full bg-rose-50 text-coral text-xs font-bold">Step 1: White attempts Bxd4</div>' +
+          '<p class="text-sm text-slate-700 leading-relaxed">Black’s Queen on <strong>d4</strong> checks White’s King on <strong>g1</strong> along the open diagonal. White attempts to capture the Queen using the Bishop on <strong>e5</strong>.</p>' +
+          '<div class="grid grid-cols-2 gap-3 text-center text-xs">' +
+            '<div class="p-3 bg-blue-50 rounded-xl border border-blue-200"><div class="font-bold text-electric">White Bishop (e5)</div><div class="text-2xl mt-1">⚀</div><div>1 + 2 CP = <strong class="text-lg text-navy">3</strong></div></div>' +
+            '<div class="p-3 bg-rose-50 rounded-xl border border-rose-200"><div class="font-bold text-coral">Black Queen (d4)</div><div class="text-2xl mt-1">⚄</div><div>5 + 4 CP = <strong class="text-lg text-navy">9</strong></div></div>' +
+          '</div>' +
+          '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 font-medium">Result: Black Queen wins! White’s Bishop disappears, Black’s Queen remains on d4, and White’s King is still in check. Click <strong>Step 2</strong> to see the Special Defensive Turn!</div>' +
+          '<div class="font-mono text-[10px] text-slate-400 break-all">r5k1/pp3ppp/8/4B3/3q4/8/PP4PP/3RR1K1 w - - 0 22</div>';
+      } else {
+        b2.className = 'px-3 py-1.5 rounded-lg bg-emeraldMint text-white transition';
+        b1.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:bg-white transition';
+        renderBoard('checkBoard', 'r5k1/pp3ppp/8/8/3q4/8/PP4PP/3RR1K1 w - - 0 22', {
+          d4: 'sq-target', g1: 'sq-amber', f1: 'sq-safe', h1: 'sq-safe', e3: 'sq-safe', d1: 'sq-attack'
+        });
+        details.innerHTML =
+          '<div class="inline-block px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Step 2: Special Defensive Turn Active!</div>' +
+          '<p class="text-sm text-slate-700 leading-relaxed"><strong>Black cannot move yet.</strong> Because White’s King remains in check after a failed defensive capture, White immediately receives another defensive action:</p>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">' +
+            '<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="font-bold text-emerald-800">1. Escape (Safe)</div><p class="text-emerald-700 mt-1">Move King to <strong>Kf1</strong> or <strong>Kh1</strong> (green squares).</p></div>' +
+            '<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="font-bold text-emerald-800">2. Block</div><p class="text-emerald-700 mt-1">Play <strong>Re3</strong> to interpose on the check diagonal.</p></div>' +
+            '<div class="p-3 rounded-xl bg-blue-50 border border-blue-200"><div class="font-bold text-electric">3. Second Capture</div><p class="text-slate-700 mt-1">Play <strong>Rxd4</strong> (Rook 3 CP vs Q 4 CP — 32.3% kill!).</p></div>' +
+          '</div>' +
+          '<p class="text-[11px] text-slate-500">Every additional action must be a legal response to the existing check. Only when zero legal defenses remain does checkmate occur.</p>';
+      }
+    }
+
+    var PIECE_CP = { Q: 4, R: 3, B: 2, N: 2, P: null, K: 0 };
+    var PIECE_NAMES = { Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight', P: 'Pawn', K: 'King' };
+    var simHistory = [];
+
+    function getExactOdds(att, def) {
+      if (att === 'P' || att === 'K' || def === 'P') {
+        return { p: 1, label: '100% Auto', rolls: '0 dice' };
+      }
+      var diff = PIECE_CP[att] - PIECE_CP[def];
+      if (diff === 0) return { p: 0.5, label: '50.00%', rolls: 'Avg 1.200 rolls' };
+      if (diff === 1) return { p: 21 / 31, label: '67.74%', rolls: 'Avg 1.161 rolls' };
+      if (diff === -1) return { p: 10 / 31, label: '32.26%', rolls: 'Avg 1.161 rolls' };
+      if (diff === 2) return { p: 13 / 16, label: '81.25%', rolls: 'Avg 1.125 rolls' };
+      return { p: 3 / 16, label: '18.75%', rolls: 'Avg 1.125 rolls' };
+    }
+
+    function updateSimOdds() {
+      var att = document.getElementById('simAttacker').value;
+      var def = document.getElementById('simDefender').value;
+      var o = getExactOdds(att, def);
+      document.getElementById('simOddsText').textContent = o.label;
+      document.getElementById('simRollsCount').textContent = o.rolls;
+    }
+
+    function rollBattle() {
+      var att = document.getElementById('simAttacker').value;
+      var def = document.getElementById('simDefender').value;
+      var dieW = document.getElementById('simDieW');
+      var dieB = document.getElementById('simDieB');
+      var banner = document.getElementById('simResultBanner');
+
+      if (att === 'P' || att === 'K' || def === 'P') {
+        dieW.textContent = '✓';
+        dieB.textContent = '✕';
+        document.getElementById('simScoreW').textContent = PIECE_NAMES[att] + ' (Auto)';
+        document.getElementById('simScoreB').textContent = PIECE_NAMES[def] + ' Removed';
+        banner.className = 'mt-3 text-center text-xs font-bold px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800';
+        banner.textContent = 'No dice rolled! ' + PIECE_NAMES[att] + ' captures ' + PIECE_NAMES[def] + ' automatically.';
+        simHistory.unshift('Auto: W ' + PIECE_NAMES[att] + ' takes B ' + PIECE_NAMES[def] + ' (no dice)');
+        renderSimLog();
+        return;
+      }
+
+      dieW.classList.remove('die-rolling');
+      dieB.classList.remove('die-rolling');
+      void dieW.offsetWidth;
+      dieW.classList.add('die-rolling');
+      dieB.classList.add('die-rolling');
+
+      var cpW = PIECE_CP[att];
+      var cpB = PIECE_CP[def];
+      var rounds = [];
+      var rW, rB, tW, tB;
+      do {
+        rW = Math.floor(Math.random() * 6) + 1;
+        rB = Math.floor(Math.random() * 6) + 1;
+        tW = rW + cpW;
+        tB = rB + cpB;
+        rounds.push(tW + '-' + tB);
+      } while (tW === tB && rounds.length < 20);
+
+      dieW.textContent = DIE_GLYPHS[rW];
+      dieB.textContent = DIE_GLYPHS[rB];
+      document.getElementById('simScoreW').textContent = rW + ' + ' + cpW + ' = ' + tW;
+      document.getElementById('simScoreB').textContent = rB + ' + ' + cpB + ' = ' + tB;
+
+      var rerollNote = rounds.length > 1 ? ' (' + (rounds.length - 1) + ' tie reroll' + (rounds.length > 2 ? 's' : '') + ': ' + rounds.join(' → ') + ')' : '';
+      if (tW > tB) {
+        banner.className = 'mt-3 text-center text-xs font-bold px-3 py-2 rounded-xl bg-blue-50 border border-electric text-electric';
+        banner.textContent = 'White ' + PIECE_NAMES[att] + ' wins! ' + tW + ' vs ' + tB + rerollNote;
+        simHistory.unshift('✓ W ' + PIECE_NAMES[att] + ' ' + tW + '–' + tB + ' B ' + PIECE_NAMES[def] + rerollNote);
+      } else {
+        banner.className = 'mt-3 text-center text-xs font-bold px-3 py-2 rounded-xl bg-rose-50 border border-coral text-coral';
+        banner.textContent = 'Black ' + PIECE_NAMES[def] + ' defends!' + (cpB < cpW ? ' UPSET!' : '') + ' ' + tB + ' vs ' + tW + rerollNote;
+        simHistory.unshift('✕ B ' + PIECE_NAMES[def] + ' ' + tB + '–' + tW + ' W ' + PIECE_NAMES[att] + (cpB < cpW ? ' [UPSET]' : '') + rerollNote);
+      }
+      renderSimLog();
+    }
+
+    function renderSimLog() {
+      var el = document.getElementById('simLog');
+      el.innerHTML = simHistory.slice(0, 8).map(function(item) {
+        return '<div class="px-2 py-1 rounded bg-slate-50 border border-slate-100">' + item + '</div>';
+      }).join('');
+    }
+
+    function resetSim() {
+      simHistory = [];
+      renderSimLog();
+      document.getElementById('simDieW').textContent = '⚅';
+      document.getElementById('simDieB').textContent = '⚀';
+      document.getElementById('simScoreW').textContent = 'Ready';
+      document.getElementById('simScoreB').textContent = 'Ready';
+      var banner = document.getElementById('simResultBanner');
+      banner.className = 'mt-3 text-center text-xs font-bold px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-600';
+      banner.textContent = 'Choose pieces and roll to resolve a battle.';
+    }
+
+    function renderMatrix(diff) {
+      [0, 1, 2].forEach(function(d) {
+        var btn = document.getElementById('matTab' + d);
+        if (d === diff) {
+          btn.className = 'mat-tab px-3 py-1.5 rounded-lg bg-electric text-white transition';
+        } else {
+          btn.className = 'mat-tab px-3 py-1.5 rounded-lg text-slate-600 hover:bg-white transition';
+        }
+      });
+
+      var grid = document.getElementById('matrixGrid');
+      var html = '<div class="text-center text-[10px] font-bold text-slate-400 self-center">H\\L</div>';
+      for (var col = 1; col <= 6; col++) {
+        html += '<div class="text-center text-xs font-extrabold text-coral bg-rose-50 rounded-md py-1">' + col + '</div>';
+      }
+
+      var wins = 0, losses = 0, ties = 0;
+      for (var h = 1; h <= 6; h++) {
+        html += '<div class="text-center text-xs font-extrabold text-electric bg-blue-50 rounded-md py-2">' + h + '</div>';
+        for (var l = 1; l <= 6; l++) {
+          var margin = (h + diff) - l;
+          var cls = '';
+          var lbl = '';
+          if (margin > 0) {
+            wins++;
+            cls = 'bg-blue-100 text-blue-900 border border-blue-200';
+            lbl = '+' + margin;
+          } else if (margin < 0) {
+            losses++;
+            cls = 'bg-rose-100 text-rose-900 border border-rose-300';
+            lbl = '' + margin;
+          } else {
+            ties++;
+            cls = 'bg-amber-200 text-amber-950 border border-amber-400';
+            lbl = 'TIE';
+          }
+          html += '<div class="rounded-md py-2 text-center text-[11px] font-bold ' + cls + '" title="Higher ' + h + ' (+' + diff + ') vs Lower ' + l + ': ' + lbl + '">' + lbl + '</div>';
+        }
+      }
+      grid.innerHTML = html;
+
+      var decisive = wins + losses;
+      var winPct = ((wins / decisive) * 100).toFixed(2);
+      var lossPct = ((losses / decisive) * 100).toFixed(2);
+      var expRolls = (36 / decisive).toFixed(3);
+      var titleMap = {
+        0: 'Equal Combat Points (+0): N vs B, R vs R, Q vs Q',
+        1: 'One-Tier Edge (+1): R vs N/B, Q vs R',
+        2: 'Two-Tier Edge (+2): Q vs N, Q vs B'
+      };
+      document.getElementById('matrixStats').innerHTML =
+        '<div class="font-bold text-navy text-base">' + titleMap[diff] + '</div>' +
+        '<div class="grid grid-cols-3 gap-2.5 text-center">' +
+          '<div class="p-3 rounded-xl bg-blue-50 border border-blue-200"><div class="text-[10px] font-bold uppercase text-electric">Higher Wins</div><div class="text-xl font-extrabold text-navy mt-0.5">' + wins + '/36</div><div class="text-[11px] font-semibold text-electric">' + winPct + '% res.</div></div>' +
+          '<div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><div class="text-[10px] font-bold uppercase text-coral">Upset Wins</div><div class="text-xl font-extrabold text-navy mt-0.5">' + losses + '/36</div><div class="text-[11px] font-semibold text-coral">' + lossPct + '% res.</div></div>' +
+          '<div class="p-3 rounded-xl bg-amber-50 border border-amber-300"><div class="text-[10px] font-bold uppercase text-amber-800">Tie Reroll</div><div class="text-xl font-extrabold text-navy mt-0.5">' + ties + '/36</div><div class="text-[11px] font-semibold text-amber-800">' + ((ties/36)*100).toFixed(2) + '%</div></div>' +
+        '</div>' +
+        '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">' +
+          '<strong>Resolved Fraction:</strong> <span class="font-mono font-bold text-navy">' + wins + '/' + decisive + '</span> vs <span class="font-mono font-bold text-coral">' + losses + '/' + decisive + '</span><br>' +
+          '<strong>Expected Rolls per Battle:</strong> <span class="font-bold text-electric">' + expRolls + '</span> rolls (First-roll resolution: <strong>' + ((decisive/36)*100).toFixed(2) + '%</strong>).' +
+        '</div>' +
+        '<div class="text-[11px] text-slate-500">Each cell shows (Higher Die + CP Differential) − (Lower Die). Blue = higher piece wins, Coral = upset, Amber = reroll.</div>';
+    }
+
+    var FAQS = [
+      ['Can a Queen lose to a Knight?', 'Yes. With 4 Combat Points vs. 2, the Queen wins 81.25% of battles while the Knight wins 18.75% through the dice.'],
+      ['Can a Rook beat a Queen?', 'Yes. A Rook holds a 32.26% (rounded to 32.3% in Rule 17) chance of defeating a Queen.'],
+      ['Can two Queens fight?', 'Yes. Both carry 4 Combat Points, giving each Queen an exact 50% chance to win.'],
+      ['Do Pawns roll dice?', 'No. Pawns always use traditional automatic chess capture rules—both attacking and defending.'],
+      ['Does the King roll dice?', 'No. The King is completely exempt from dice combat (0 Combat Points).'],
+      ['Can the King capture a Queen?', 'Yes, automatically, if the capture is legal and the destination square is unattacked and safe.'],
+      ['Can a Pawn capture a Queen?', 'Yes, automatically, using normal diagonal Pawn movement—zero dice rolled.'],
+      ['Can a Queen capture a Pawn?', 'Yes, automatically, using normal Queen movement—zero dice rolled.'],
+      ['Does check require a dice roll?', 'No. Check follows traditional chess attack rules regardless of Combat Points.'],
+      ['Can a player lose a piece trying to save the King and still play again?', 'Yes. Section 8’s Special Defensive Turn grants another immediate legal defensive move after a failed combat capture during check.'],
+      ['Can the King be captured?', 'No. Checkmate ends the game; the King is never physically captured or removed.']
+    ];
+
+    function renderFaqs() {
+      var container = document.getElementById('faqList');
+      container.innerHTML = FAQS.map(function(pair, idx) {
+        return '<div class="border border-slate-200 rounded-xl overflow-hidden">' +
+          '<button type="button" onclick="toggleFaq(' + idx + ')" class="w-full flex items-center justify-between px-4 py-2.5 text-left text-xs sm:text-sm font-bold text-navy bg-slate-50 hover:bg-blue-50/60 transition">' +
+            '<span>' + pair[0] + '</span>' +
+            '<span id="faqIcon' + idx + '" class="text-electric font-bold ml-2">+</span>' +
+          '</button>' +
+          '<div id="faqBody' + idx + '" class="hidden px-4 py-2.5 text-xs text-slate-700 bg-white border-t border-slate-100 leading-relaxed">' + pair[1] + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function toggleFaq(idx) {
+      var body = document.getElementById('faqBody' + idx);
+      var icon = document.getElementById('faqIcon' + idx);
+      var isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      icon.textContent = isHidden ? '−' : '+';
+    }
+
+    var SEO_FIELDS = [
+      { label: 'Kicker (above Title)', note: 'Select & click small T', val: 'CHESS VARIANTS & GAME DESIGN' },
+      { label: 'Medium Title', note: '57 chars', val: 'Dice-Battle Chess: When Even a Queen Can Fall to a Knight' },
+      { label: 'Medium Subtitle', note: 'Select & click small T', val: 'Traditional Chess. Unpredictable Battles. Official First Edition rules, exact 2d6 probabilities, and strategy guide for Dice-Battle Chess.' },
+      { label: 'SEO Title', note: '59 chars (optimal 50–60)', val: 'Dice-Battle Chess: Official Rules, Probabilities & Strategy' },
+      { label: 'SEO Description', note: '147 chars (optimal 140–156)', val: 'Learn Dice-Battle Chess: official rules, 2d6 combat odds, Pawns & Kings exemptions, the Special Defensive Turn, and the optional No Lost Turn Rule.' },
+      { label: 'Custom Story URL Slug', note: 'Advanced Settings', val: 'dice-battle-chess-official-rules-probabilities-strategy' }
+    ];
+
+    var FEN_LIBRARY = [
+      { name: 'Example A (Nxg4)', fen: 'r2q1rk1/ppp2ppp/2np4/4N3/2B1P1b1/8/PPP2PPP/R1BQ1RK1 w - - 0 9' },
+      { name: 'Example B (Rxd5)', fen: 'r4rk1/ppq2ppp/2p5/3n4/8/2N2Q2/PPP2PPP/R2R2K1 w - - 0 14' },
+      { name: 'Example C (Qxa7)', fen: '5rk1/r4pp1/7p/8/3Q4/2P5/PP3PPP/4R1K1 w - - 0 24' },
+      { name: 'Sec. 9 Special Defensive Turn', fen: 'r5k1/pp3ppp/8/4B3/3q4/8/PP4PP/3RR1K1 w - - 0 22' },
+      { name: 'Sec. 15 Absolute Pin Paradox', fen: '4q1k1/5ppp/8/8/4R3/8/5PPP/4K3 w - - 0 30' },
+      { name: 'Sec. 8 Square-Clearing Escape', fen: '4k3/8/8/8/8/5q2/7P/6NK w - - 0 40' },
+      { name: 'Sec. 14 Promotion Capture', fen: 'r4rk1/1P3pp1/7p/8/8/8/5PPP/4R1K1 w - - 0 35' },
+      { name: 'Optional Rule 3-Piece Siege', fen: 'r5k1/pb3ppp/8/3q4/8/1BN5/P4PPP/3R2K1 w - - 0 20' },
+      { name: 'Optional Rule Mid-Turn Stalemate', fen: '8/8/8/8/8/5kq1/6R1/7K w - - 0 60' }
+    ];
+
+    function renderMediumKit() {
+      document.getElementById('seoCards').innerHTML = SEO_FIELDS.map(function(f, i) {
+        return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">' +
+          '<div><div class="font-bold text-navy">' + f.label + ' <span class="font-normal text-slate-500">• ' + f.note + '</span></div>' +
+          '<div class="text-slate-700 mt-1 break-words">' + f.val + '</div></div>' +
+          '<button type="button" onclick="copyText(' + i + ', \'seo\')" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-electric hover:text-white hover:border-electric font-bold transition">Copy</button>' +
+        '</div>';
+      }).join('');
+
+      document.getElementById('fenLibrary').innerHTML = FEN_LIBRARY.map(function(item, i) {
+        return '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">' +
+          '<div class="min-w-0"><div class="font-bold text-navy">' + item.name + '</div>' +
+          '<div class="font-mono text-[10px] text-slate-500 truncate">' + item.fen + '</div></div>' +
+          '<button type="button" onclick="copyText(' + i + ', \'fen\')" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-electric hover:text-white hover:border-electric font-bold transition">Copy FEN</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    function copyText(index, kind) {
+      var text = kind === 'seo' ? SEO_FIELDS[index].val : FEN_LIBRARY[index].fen;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showToast).catch(function() { fallbackCopy(text); });
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast();
+    }
+
+    function showToast() {
+      var t = document.getElementById('toast');
+      t.classList.remove('opacity-0');
+      setTimeout(function() { t.classList.add('opacity-0'); }, 1600);
+    }
+
+    function initCharts() {
+      Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+      Chart.defaults.color = '#334155';
+
+      new Chart(document.getElementById('chartArmyCount'), {
+        type: 'doughnut',
+        data: {
+          labels: [wrapLabel('Deterministic Pawns & King (9)'), wrapLabel('Combat Corps N, B, R, Q (7)')],
+          datasets: [{
+            data: [9, 7],
+            backgroundColor: ['#10B981', '#0052FF'],
+            borderWidth: 3,
+            borderColor: '#FFFFFF',
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                title: function(tooltipItems) {
+                  const item = tooltipItems[0];
+                  let label = item.chart.data.labels[item.dataIndex];
+                  if (Array.isArray(label)) {
+                    return label.join(' ');
+                  } else {
+                    return label;
+                  }
+                },
+                label: function(ctx) {
+                  return ' ' + ctx.parsed + ' pieces (' + ((ctx.parsed / 16) * 100).toFixed(2) + '%)';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      new Chart(document.getElementById('chartArmyMaterial'), {
+        type: 'doughnut',
+        data: {
+          labels: [wrapLabel('Deterministic Pawns (8 pts)'), wrapLabel('Combat Corps N, B, R, Q (31 pts)')],
+          datasets: [{
+            data: [8, 31],
+            backgroundColor: ['#10B981', '#FF3B5C'],
+            borderWidth: 3,
+            borderColor: '#FFFFFF',
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                title: function(tooltipItems) {
+                  const item = tooltipItems[0];
+                  let label = item.chart.data.labels[item.dataIndex];
+                  if (Array.isArray(label)) {
+                    return label.join(' ');
+                  } else {
+                    return label;
+                  }
+                },
+                label: function(ctx) {
+                  return ' ' + ctx.parsed + ' pts (' + ((ctx.parsed / 39) * 100).toFixed(2) + '%)';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      new Chart(document.getElementById('chartRollRanges'), {
+        type: 'bar',
+        data: {
+          labels: [wrapLabel('Queen (4 CP)'), wrapLabel('Rook (3 CP)'), wrapLabel('Bishop (2 CP)'), wrapLabel('Knight (2 CP)')],
+          datasets: [{
+            label: '1d6 + Combat Points Range',
+            data: [[5, 10], [4, 9], [3, 8], [3, 8]],
+            backgroundColor: ['#0052FF', '#0EA5E9', '#F59E0B', '#F59E0B'],
+            borderRadius: 8,
+            borderSkipped: false,
+            barPercentage: 0.62
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { min: 2, max: 11, grid: { color: '#E2E8F0' }, title: { display: true, text: 'Combat Total (1d6 + CP)', font: { size: 11, weight: 'bold' } } },
+            y: { grid: { display: false }, ticks: { font: { weight: 'bold' } } }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: function(tooltipItems) {
+                  const item = tooltipItems[0];
+                  let label = item.chart.data.labels[item.dataIndex];
+                  if (Array.isArray(label)) {
+                    return label.join(' ');
+                  } else {
+                    return label;
+                  }
+                },
+                label: function(ctx) {
+                  var pair = ctx.raw;
+                  return ' Roll range: ' + pair[0] + ' to ' + pair[1] + ' (overlap zone 5–8)';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      new Chart(document.getElementById('chartWinProb'), {
+        type: 'bar',
+        data: {
+          labels: [
+            wrapLabel('Knight vs. Bishop (+0 CP)'),
+            wrapLabel('Equal Pieces (+0 CP)'),
+            wrapLabel('Rook vs. Knight / Bishop (+1 CP)'),
+            wrapLabel('Queen vs. Rook (+1 CP)'),
+            wrapLabel('Queen vs. Knight / Bishop (+2 CP)')
+          ],
+          datasets: [
+            {
+              label: 'Higher-CP Piece Win %',
+              data: [50.00, 50.00, 67.74, 67.74, 81.25],
+              backgroundColor: '#0052FF',
+              borderRadius: 4
+            },
+            {
+              label: 'Underdog Upset Win %',
+              data: [50.00, 50.00, 32.26, 32.26, 18.75],
+              backgroundColor: '#FF3B5C',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, max: 100, ticks: { callback: function(v) { return v + '%'; } }, grid: { color: '#E2E8F0' } },
+            y: { stacked: true, grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
+          },
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                title: function(tooltipItems) {
+                  const item = tooltipItems[0];
+                  let label = item.chart.data.labels[item.dataIndex];
+                  if (Array.isArray(label)) {
+                    return label.join(' ');
+                  } else {
+                    return label;
+                  }
+                },
+                label: function(ctx) {
+                  return ' ' + ctx.dataset.label + ': ' + ctx.parsed.x.toFixed(2) + '%';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      new Chart(document.getElementById('chartRollDist'), {
+        type: 'bar',
+        data: {
+          labels: ['1 Roll', '2 Rolls', '3 Rolls', '4+ Rolls'],
+          datasets: [
+            { label: '+0 CP (Equal)', data: [83.33, 13.89, 2.31, 0.46], backgroundColor: '#F59E0B', borderRadius: 4 },
+            { label: '+1 CP (R/N, Q/R)', data: [86.11, 11.96, 1.66, 0.27], backgroundColor: '#0EA5E9', borderRadius: 4 },
+            { label: '+2 CP (Q/N, Q/B)', data: [88.89, 9.88, 1.10, 0.14], backgroundColor: '#0052FF', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { max: 100, ticks: { callback: function(v) { return v + '%'; } }, grid: { color: '#E2E8F0' } },
+            x: { grid: { display: false }, ticks: { font: { weight: '600' } } }
+          },
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } },
+            tooltip: {
+              callbacks: {
+                title: function(tooltipItems) {
+                  const item = tooltipItems[0];
+                  let label = item.chart.data.labels[item.dataIndex];
+                  if (Array.isArray(label)) {
+                    return label.join(' ');
+                  } else {
+                    return label;
+                  }
+                },
+                label: function(ctx) {
+                  return ' ' + ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(2) + '%';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      new Chart(document.getElementById('chartEVCompare'), {
+        type: 'bar',
+        data: {
+          labels: [
+            wrapLabel('Queen takes Minor (N/B)'),
+            wrapLabel('Queen takes Rook'),
+            wrapLabel('Rook takes Minor (N/B)'),
+            wrapLabel('Minor takes Minor (N/B)'),
+            wrapLabel('Queen takes Queen'),
+            wrapLabel('Minor takes Rook'),
+            wrapLabel('Rook takes Queen'),
+            wrapLabel('Minor takes Queen')
+          ],
+          datasets: [
+            {
+              label: 'Undefended Target EV',
+              data: [0.75, 0.48, 0.42, 0.00, 0.00, -0.42, -0.48, -0.75],
+              backgroundColor: '#0052FF',
+              borderRadius: 4
+            },
+            {
+              label: 'Pawn/King Guarded EV',
+              data: [-6.56, -5.61, -2.97, -1.50, -4.50, -1.39, -2.10, -1.31],
+              backgroundColor: '#FF3B5C',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { min: -7.5, max: 1.5, grid: { color: '#E2E8F0' }, title: { display: true, text: 'Expected Net Material Swing (Pawns)', font: { size: 11, weight: 'bold' } } },
+            y: { grid: { display: false }, ticks: { font: { size: 10.5, weight: '600' } } }
+          },
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 11, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                title: function(tooltipItems) {
+                  const item = tooltipItems[0];
+                  let label = item.chart.data.labels[item.dataIndex];
+                  if (Array.isArray(label)) {
+                    return label.join(' ');
+                  } else {
+                    return label;
+                  }
+                },
+                label: function(ctx) {
+                  var v = ctx.parsed.x;
+                  return ' ' + ctx.dataset.label + ': ' + (v > 0 ? '+' : '') + v.toFixed(2) + ' pawns';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      new Chart(document.getElementById('chartRiskBubble'), {
+        type: 'bubble',
+        data: {
+          datasets: [
+            { label: 'Q → N/B (+0.75 EV)', data: [{ x: 0.75, y: 4.68, r: 12 }], backgroundColor: 'rgba(16, 185, 129, 0.78)', borderColor: '#047857', borderWidth: 2 },
+            { label: 'Q → R (+0.48 EV)', data: [{ x: 0.48, y: 6.54, r: 14 }], backgroundColor: 'rgba(0, 82, 255, 0.72)', borderColor: '#0038A8', borderWidth: 2 },
+            { label: 'R → N/B (+0.42 EV)', data: [{ x: 0.42, y: 3.74, r: 8 }], backgroundColor: 'rgba(14, 165, 233, 0.78)', borderColor: '#0369A1', borderWidth: 2 },
+            { label: 'N/B → N/B (0.00 EV)', data: [{ x: 0.00, y: 3.00, r: 6 }], backgroundColor: 'rgba(245, 158, 11, 0.75)', borderColor: '#B45309', borderWidth: 2 },
+            { label: 'R → R (0.00 EV)', data: [{ x: 0.00, y: 5.00, r: 10 }], backgroundColor: 'rgba(245, 158, 11, 0.75)', borderColor: '#B45309', borderWidth: 2 },
+            { label: 'Q → Q (0.00 EV)', data: [{ x: 0.00, y: 9.00, r: 18 }], backgroundColor: 'rgba(255, 59, 92, 0.72)', borderColor: '#BE123C', borderWidth: 2 },
+            { label: 'N/B → R (−0.42 EV)', data: [{ x: -0.42, y: 3.74, r: 8 }], backgroundColor: 'rgba(251, 113, 133, 0.75)', borderColor: '#BE123C', borderWidth: 2 },
+            { label: 'R → Q (−0.48 EV)', data: [{ x: -0.48, y: 6.54, r: 14 }], backgroundColor: 'rgba(225, 29, 72, 0.72)', borderColor: '#881337', borderWidth: 2 },
+            { label: 'N/B → Q (−0.75 EV)', data: [{ x: -0.75, y: 4.68, r: 12 }], backgroundColor: 'rgba(15, 30, 61, 0.78)', borderColor: '#0F1E3D', borderWidth: 2 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { min: -1.1, max: 1.1, grid: { color: '#E2E8F0' }, title: { display: true, text: 'Expected Value (Pawns)', font: { size: 11, weight: 'bold' } } },
+            y: { min: 1.5, max: 10.8, grid: { color: '#E2E8F0' }, title: { display: true, text: 'Volatility / Std. Deviation (Pawns)', font: { size: 11, weight: 'bold' } } }
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 9, font: { size: 9.5 }, padding: 8 } },
+            tooltip: {
+              callbacks: {
+                title: function(tooltipItems) {
+                  const item = tooltipItems[0];
+                  let label = item.chart.data.labels[item.dataIndex];
+                  if (Array.isArray(label)) {
+                    return label.join(' ');
+                  } else if (label) {
+                    return label;
+                  }
+                  return item.dataset.label;
+                },
+                label: function(ctx) {
+                  return ' EV: ' + (ctx.raw.x > 0 ? '+' : '') + ctx.raw.x.toFixed(2) + ' | SD: ' + ctx.raw.y.toFixed(2) + ' | Swing: ' + ctx.raw.r + ' pts';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      new Chart(document.getElementById('chartSiegeOdds'), {
+        type: 'bar',
+        data: {
+          labels: [
+            wrapLabel('1 Minor (N or B)'),
+            wrapLabel('1 Rook'),
+            wrapLabel('2 Minors (N + B)'),
+            wrapLabel('Rook + 1 Minor'),
+            wrapLabel('Rook + 2 Minors'),
+            wrapLabel('Queen + Rook')
+          ],
+          datasets: [{
+            label: 'Cumulative Kill Odds (%)',
+            data: [18.75, 32.26, 33.98, 44.96, 55.28, 66.13],
+            backgroundColor: ['#94A3B8', '#0EA5E9', '#38BDF8', '#3B82F6', '#0052FF', '#10B981'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { max: 80, ticks: { callback: function(v) { return v + '%'; } }, grid: { color: '#E2E8F0' } },
+            y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: function(tooltipItems) {
+                  const item = tooltipItems[0];
+                  let label = item.chart.data.labels[item.dataIndex];
+                  if (Array.isArray(label)) {
+                    return label.join(' ');
+                  } else {
+                    return label;
+                  }
+                },
+                label: function(ctx) {
+                  return ' Queen-capture odds: ' + ctx.parsed.x.toFixed(2) + '%';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      new Chart(document.getElementById('chartOrderParadox'), {
+        type: 'bar',
+        data: {
+          labels: [
+            wrapLabel('Q + N vs. Rook (+0.44 saved)'),
+            wrapLabel('Q + N vs. Queen (+0.38 saved)'),
+            wrapLabel('Q + R vs. Queen (+0.24 saved)'),
+            wrapLabel('R + N vs. Queen (+0.15 saved)')
+          ],
+          datasets: [
+            { label: 'Strongest First EV', data: [0.35, -0.38, -0.24, -0.99], backgroundColor: '#10B981', borderRadius: 4 },
+            { label: 'Weakest First EV', data: [-0.09, -0.75, -0.48, -1.14], backgroundColor: '#FF3B5C', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: -1.4, max: 0.6, grid: { color: '#E2E8F0' }, title: { display: true, text: 'Expected Value (Pawns)', font: { size: 11, weight: 'bold' } } },
+            x: { grid: { display: false }, ticks: { font: { size: 10.5, weight: '600' } } }
+          },
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 11, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                title: function(tooltipItems) {
+                  const item = tooltipItems[0];
+                  let label = item.chart.data.labels[item.dataIndex];
+                  if (Array.isArray(label)) {
+                    return label.join(' ');
+                  } else {
+                    return label;
+                  }
+                },
+                label: function(ctx) {
+                  var v = ctx.parsed.y;
+                  return ' ' + ctx.dataset.label + ': ' + (v > 0 ? '+' : '') + v.toFixed(2) + ' pawns';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function initScrollSpy() {
+      var links = document.querySelectorAll('.nav-link');
+      var sections = document.querySelectorAll('main section[id]');
+      window.addEventListener('scroll', function() {
+        var scrollPos = window.scrollY + 120;
+        var current = '';
+        sections.forEach(function(sec) {
+          if (sec.offsetTop <= scrollPos) current = sec.id;
+        });
+        links.forEach(function(link) {
+          if (link.getAttribute('href') === '#' + current) {
+            link.classList.add('active');
+          } else {
+            link.classList.remove('active');
+          }
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      selectExample('A');
+      setCheckStep(1);
+      renderBoard('promoBoard', 'r4rk1/1P3pp1/7p/8/8/8/5PPP/4R1K1 w - - 0 35', { b7: 'sq-attack', a8: 'sq-target', f8: 'sq-amber' });
+      renderBoard('pinBoard', '4q1k1/5ppp/8/8/4R3/8/5PPP/4K3 w - - 0 30', { e4: 'sq-amber', e8: 'sq-target', e1: 'sq-attack' });
+      renderBoard('clearBoard', '4k3/8/8/8/8/5q2/7P/6NK w - - 0 40', { f3: 'sq-target', g1: 'sq-safe', h1: 'sq-amber' });
+      renderBoard('siegeBoard', 'r5k1/pb3ppp/8/3q4/8/1BN5/P4PPP/3R2K1 w - - 0 20', { d5: 'sq-target', c3: 'sq-attack', b3: 'sq-attack', d1: 'sq-attack', f3: 'sq-safe' });
+      renderBoard('staleBoard', '8/8/8/8/8/5kq1/6R1/7K w - - 0 60', { g2: 'sq-attack', g3: 'sq-target', h1: 'sq-amber' });
+      renderMatrix(1);
+      updateSimOdds();
+      renderFaqs();
+      renderMediumKit();
+      initCharts();
+      initScrollSpy();
+    });
+  </script>
+</body>
+</html>

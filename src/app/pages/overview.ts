@@ -500,6 +500,166 @@ export interface InnovationHighlight {
           </div>
         </section>
 
+        <!-- DICE-BATTLE CHESS LAB FEATURE SECTION -->
+        <section class="max-w-7xl mx-auto px-6 lg:px-12 py-12 w-full">
+          <div class="rounded-3xl bg-white border border-slate-200 shadow-md overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+              <!-- Left Narrative & Controls -->
+              <div class="lg:col-span-7 p-8 lg:p-10 flex flex-col justify-between gap-6">
+                <div class="flex flex-col gap-4">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="font-code-badge text-sky-700 font-semibold px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-xs">
+                      SEC_04 · INTERACTIVE GAME LAB
+                    </span>
+                    <span class="font-mono text-xs text-slate-600 font-medium">
+                      2d6 CONTESTED CAPTURE CHESS · V2026
+                    </span>
+                  </div>
+
+                  <div>
+                    <h2 class="font-headline-lg text-slate-900 tracking-tight font-extrabold text-2xl sm:text-4xl">
+                      Dice-Battle Chess
+                    </h2>
+                    <p class="text-sky-700 font-mono text-sm sm:text-base font-semibold mt-1">
+                      When Even a Queen Can Fall to a Knight — Strategic 2d6 Combat Chess
+                    </p>
+                  </div>
+
+                  <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Every non-pawn capture becomes a quantified risk decision resolved by <strong class="text-slate-900 font-semibold">2d6 + Combat Points</strong> (ties rerolled), while pawns, kings, and checkmates remain <strong class="text-slate-900 font-semibold">100% deterministic</strong>. Explore all 9 validated FEN laboratory boards, run live 2d6 battle simulations, test Expected Value break-even thresholds, and inspect Smith’s Rule multi-piece siege ordering in the No Lost Turn variant.
+                  </p>
+
+                  <!-- 4 Key Metrics -->
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <div class="font-mono text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Q vs N Upset</div>
+                      <div class="font-mono text-xl font-extrabold text-slate-900 mt-0.5">18.75%</div>
+                      <div class="text-[11px] text-slate-500">Exact 3 / 16</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <div class="font-mono text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Deterministic</div>
+                      <div class="font-mono text-xl font-extrabold text-sky-700 mt-0.5">56.25%</div>
+                      <div class="text-[11px] text-slate-500">9 of 16 pieces</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <div class="font-mono text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Full-Game Upset</div>
+                      <div class="font-mono text-xl font-extrabold text-slate-900 mt-0.5">86.10%</div>
+                      <div class="text-[11px] text-slate-500">4×+1, 2×+2 duels</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <div class="font-mono text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Validated Lab</div>
+                      <div class="font-mono text-xl font-extrabold text-sky-700 mt-0.5">9 FENs</div>
+                      <div class="text-[11px] text-slate-500">Live 2d6 sim</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <a
+                    routerLink="/chess"
+                    class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-semibold text-sm transition-all shadow-sm hover:shadow-md">
+                    <span class="material-symbols-outlined text-[18px]">article</span>
+                    <span>Explore Official Infographic &amp; Lab</span>
+                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  </a>
+
+                  <a
+                    href="/assets/aistudio/dice_battle_chess_medium_article_infographic_0a312f63.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-sm transition-all">
+                    <span class="material-symbols-outlined text-[18px] text-sky-700">open_in_new</span>
+                    <span>Open Infographic Full Screen</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Right Tactical Matchup Telemetry Panel -->
+              <div class="lg:col-span-5 bg-slate-900 text-white p-8 lg:p-10 flex flex-col justify-between gap-6 border-t lg:border-t-0 lg:border-l border-slate-800">
+                <div class="flex flex-col gap-5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-xs text-sky-400 uppercase tracking-widest font-semibold flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                      TACTICAL COMBAT MATRIX
+                    </span>
+                    <span class="font-mono text-[11px] text-slate-400">1d6 + CP</span>
+                  </div>
+
+                  <!-- Combat Point Scale -->
+                  <div class="grid grid-cols-3 gap-2.5">
+                    <div class="p-3 rounded-xl bg-slate-800/90 border border-slate-700 text-center">
+                      <div class="text-2xl leading-none text-white">&#9816; &#9815;</div>
+                      <div class="font-mono text-xs text-slate-300 font-semibold mt-1.5">Minor</div>
+                      <div class="font-mono text-sm font-bold text-sky-400">2 CP</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-800/90 border border-slate-700 text-center">
+                      <div class="text-2xl leading-none text-white">&#9814;</div>
+                      <div class="font-mono text-xs text-slate-300 font-semibold mt-1.5">Rook</div>
+                      <div class="font-mono text-sm font-bold text-sky-400">3 CP</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-800/90 border border-sky-500/50 text-center">
+                      <div class="text-2xl leading-none text-white">&#9813;</div>
+                      <div class="font-mono text-xs text-slate-200 font-semibold mt-1.5">Queen</div>
+                      <div class="font-mono text-sm font-bold text-white">4 CP</div>
+                    </div>
+                  </div>
+
+                  <!-- Exact Matchup Odds Bars -->
+                  <div class="space-y-3.5 pt-1">
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between font-mono text-xs">
+                        <span class="text-slate-300">Equal Tier (+0 CP)</span>
+                        <span class="text-white font-semibold">50.00% vs 50.00%</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden flex">
+                        <div class="h-full bg-sky-500" style="width: 50%"></div>
+                        <div class="h-full bg-slate-600" style="width: 50%"></div>
+                      </div>
+                    </div>
+
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between font-mono text-xs">
+                        <span class="text-slate-300">Rook vs Minor (+1 CP)</span>
+                        <span class="text-sky-300 font-semibold">67.74% vs 32.26%</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden flex">
+                        <div class="h-full bg-sky-500" style="width: 67.74%"></div>
+                        <div class="h-full bg-slate-600" style="width: 32.26%"></div>
+                      </div>
+                    </div>
+
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between font-mono text-xs">
+                        <span class="text-slate-300">Queen vs Minor (+2 CP)</span>
+                        <span class="text-sky-300 font-semibold">81.25% vs 18.75%</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden flex">
+                        <div class="h-full bg-sky-500" style="width: 81.25%"></div>
+                        <div class="h-full bg-slate-600" style="width: 18.75%"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Featured Scenario Callout -->
+                <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-between gap-4">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-mono text-[10px] uppercase tracking-wider text-sky-400 font-semibold">EMBEDDED INFOGRAPHIC &amp; LAB</span>
+                    <span class="text-sm font-semibold text-white">Interactive Infographic, Live 2d6 Sim, EV Math &amp; Siege Sequencer</span>
+                  </div>
+                  <a
+                    routerLink="/chess"
+                    class="shrink-0 w-10 h-10 rounded-xl bg-sky-600 hover:bg-sky-500 text-white flex items-center justify-center transition-colors"
+                    aria-label="Open Dice-Battle Chess Infographic and Lab">
+                    <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- DIRECT CTA BANNER: GITHUB REPOSITORIES (HIGH CONTRAST SLATE ACCENT) -->
         <section class="max-w-7xl mx-auto px-6 lg:px-12 py-12 w-full">
           <div class="rounded-3xl p-8 lg:p-12 bg-slate-900 text-white shadow-xl relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8 border border-slate-800">
