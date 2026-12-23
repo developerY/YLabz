@@ -1,9 +1,19 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "ylabz",
-  "compatibility_date": "2026-11-07",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-22",
   "assets": {
     "directory": "./dist/app/browser",
-    "html_handling": "auto-trailing-slash"
-  }
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "developer@ylabz.com",
+      "allowed_sender_addresses": ["contact@ylabz.com"]
+    }
+  ]
 }

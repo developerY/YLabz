@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component, signal, OnDestroy, PLATFORM_ID, inje
 import {isPlatformBrowser} from '@angular/common';
 import {ReactiveFormsModule, FormControl, FormGroup, Validators} from '@angular/forms';
 import {YLABZ_ARTICLES, YLABZ_COMPANY_INFO, YLabZArticle} from '../data/ylabz-data';
+import {Contact, ContactResponse} from '../services/contact';
 
 @Component({
   selector: 'app-research',
@@ -493,7 +494,12 @@ import {YLABZ_ARTICLES, YLABZ_COMPANY_INFO, YLabZArticle} from '../data/ylabz-da
                 </div>
               </div>
 
-              <form [formGroup]="collabForm" (ngSubmit)="submitInquiry()" class="flex flex-col gap-5">
+              <form [formGroup]="collabForm" (ngSubmit)="submitInquiry()" class="flex flex-col gap-5" novalidate>
+                <div class="sr-only" aria-hidden="true">
+                  <label for="research-website">Website</label>
+                  <input id="research-website" type="text" formControlName="website" tabindex="-1" autocomplete="off" />
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div class="flex flex-col gap-2">
                     <label class="font-mono text-xs text-slate-600 font-semibold" for="name">
@@ -534,6 +540,7 @@ import {YLABZ_ARTICLES, YLABZ_COMPANY_INFO, YLabZArticle} from '../data/ylabz-da
                     <option value="robotics">ZoeRobo &amp; Autonomous Micro-Drones</option>
                     <option value="health">Hummingbird Fuel Rx &amp; RxDigita Therapeutics</option>
                     <option value="mobile-stack">Android &amp; iOS Modern Architecture (MAD / Swift 6)</option>
+                    <option value="chess">Dice-Battle Chess</option>
                   </select>
                 </div>
 
@@ -545,24 +552,36 @@ import {YLABZ_ARTICLES, YLABZ_COMPANY_INFO, YLabZArticle} from '../data/ylabz-da
                     id="proposal"
                     rows="4"
                     formControlName="proposal"
-                    placeholder="Outline your inquiry, collaboration interest, or technical requirements for Y? Lab Z..."
+                    placeholder="Outline your inquiry, collaboration interest, or technical requirements for Y? Lab Z (min 10 characters)..."
                     class="bg-slate-50 focus:bg-white text-slate-900 text-sm px-4 py-3 rounded-xl border border-slate-200 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition-all resize-none"></textarea>
                 </div>
 
                 <div class="pt-2">
                   <button
                     type="submit"
-                    [disabled]="collabForm.invalid"
-                    class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 disabled:opacity-50 text-white font-semibold text-sm transition-all shadow-sm flex items-center justify-center gap-2">
-                    <span>Transmit Inquiry to {{ companyInfo.email }}</span>
-                    <span class="material-symbols-outlined text-[18px]">lock</span>
+                    [disabled]="collabForm.invalid || isSubmitting()"
+                    class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 disabled:opacity-50 text-white font-semibold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <span>{{ isSubmitting() ? 'Sending to developer@ylabz.com...' : 'Transmit Inquiry to ' + companyInfo.email }}</span>
+                    <span class="material-symbols-outlined text-[18px]">{{ isSubmitting() ? 'sync' : 'send' }}</span>
                   </button>
                 </div>
               </form>
 
-              @if (formSubmitted()) {
-                <div class="mt-4 p-4 rounded-xl bg-sky-50 border border-sky-200 font-mono text-xs text-sky-800 leading-relaxed">
-                  &gt; PACKET ENCRYPTED &amp; DISPATCHED. Transmission logged to developer&#64;ylabz.com. Awaiting team review.
+              @if (submitError()) {
+                <div role="alert" class="mt-4 p-4 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white leading-relaxed">
+                  {{ submitError() }}
+                </div>
+              }
+
+              @if (deliveryResult(); as receipt) {
+                <div role="status" class="mt-4 p-4 rounded-xl bg-sky-50 border border-sky-200 font-mono text-xs text-sky-900 leading-relaxed space-y-1">
+                  <div class="font-bold">{{ receipt.message }}</div>
+                  <div class="text-slate-600">
+                    From: {{ receipt.from || 'contact@ylabz.com' }} · To: {{ receipt.to || 'developer@ylabz.com' }}
+                    @if (receipt.messageId) {
+                      · ID: {{ receipt.messageId }}
+                    }
+                  </div>
                 </div>
               }
             </div>
@@ -643,17 +662,31 @@ export class ResearchComponent implements OnDestroy {
   companyInfo = YLABZ_COMPANY_INFO;
   articles: YLabZArticle[] = YLABZ_ARTICLES;
 
+  private readonly contactService = inject(Contact);
+
   collabForm = new FormGroup({
-    name: new FormControl('', [Validators.required]),
-    email: new FormControl('', [Validators.required, Validators.email]),
-    domain: new FormControl('mobility'),
-    proposal: new FormControl('', [Validators.required])
+    name: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(2), Validators.maxLength(120)],
+    }),
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email, Validators.maxLength(254)],
+    }),
+    domain: new FormControl('mobility', {nonNullable: true}),
+    proposal: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(10), Validators.maxLength(4000)],
+    }),
+    website: new FormControl('', {nonNullable: true}),
   });
 
   isHighFreq = signal<boolean>(false);
   amplitudeValue = signal<string>('0.942');
   fluxIndexVal = signal<string>('87.4');
-  formSubmitted = signal<boolean>(false);
+  isSubmitting = signal<boolean>(false);
+  submitError = signal<string | null>(null);
+  deliveryResult = signal<ContactResponse | null>(null);
 
   wavePrimaryPath = signal<string>('M 0 50 Q 62.5 15 125 50 T 250 50 T 375 50 T 500 50');
   waveTrailPath = signal<string>('M 0 50 Q 60 20 125 50 T 250 50 T 375 50 T 500 50');
@@ -718,13 +751,41 @@ export class ResearchComponent implements OnDestroy {
   }
 
   submitInquiry() {
-    if (this.collabForm.valid) {
-      this.formSubmitted.set(true);
-      setTimeout(() => {
-        this.collabForm.reset({
-          domain: 'mobility'
-        });
-      }, 500);
+    if (this.collabForm.invalid || this.isSubmitting()) {
+      this.collabForm.markAllAsTouched();
+      return;
     }
+
+    this.isSubmitting.set(true);
+    this.submitError.set(null);
+    this.deliveryResult.set(null);
+
+    const raw = this.collabForm.getRawValue();
+    this.contactService
+      .sendInquiry({
+        name: raw.name.trim(),
+        email: raw.email.trim(),
+        domain: raw.domain,
+        subject: 'Research & Collaboration Inquiry',
+        message: raw.proposal.trim(),
+        website: raw.website,
+      })
+      .subscribe({
+        next: (response) => {
+          this.isSubmitting.set(false);
+          this.deliveryResult.set(response);
+          this.collabForm.reset({
+            name: '',
+            email: '',
+            domain: 'mobility',
+            proposal: '',
+            website: '',
+          });
+        },
+        error: (err: Error) => {
+          this.isSubmitting.set(false);
+          this.submitError.set(err.message);
+        },
+      });
   }
 }

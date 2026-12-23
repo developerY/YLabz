@@ -874,7 +874,7 @@ interface SimBattleEntry {
                   <div class="min-w-[300px] max-w-md mx-auto">
                     <div class="text-center text-[11px] font-mono font-semibold text-slate-600 mb-1.5">Lower-CP Piece Die Roll →</div>
                     <div class="grid grid-cols-7 gap-1 text-center font-mono text-xs tabular-nums">
-                      <div class="py-1.5 text-[10px] font-bold text-slate-400">H \ L</div>
+                      <div class="py-1.5 text-[10px] font-bold text-slate-400">H / L</div>
                       @for (col of dieFaces; track col) {
                         <div class="py-1.5 rounded-md bg-slate-100 font-bold text-slate-900">{{ col }}</div>
                       }
@@ -1566,8 +1566,7 @@ export class ChessComponent {
       const rank = 8 - r;
       const rowStr = rows[r] ?? '8';
       let col = 0;
-      for (let i = 0; i < rowStr.length; i++) {
-        const ch = rowStr[i];
+      for (const ch of rowStr) {
         if (ch >= '1' && ch <= '8') {
           const emptyCount = parseInt(ch, 10);
           for (let e = 0; e < emptyCount; e++) {
@@ -1825,7 +1824,9 @@ export class ChessComponent {
     if (!isPlatformBrowser(this.platformId)) return;
     const fen = this.activeFen();
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(fen).catch(() => {});
+      navigator.clipboard.writeText(fen).catch(() => {
+        this.copiedFen.set(false);
+      });
     }
     this.copiedFen.set(true);
     setTimeout(() => this.copiedFen.set(false), 1800);

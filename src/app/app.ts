@@ -52,7 +52,7 @@ import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
             routerLink="/chess"
             routerLinkActive="bg-gradient-to-r from-sky-600 to-blue-700 text-white shadow-sm font-semibold"
             class="px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0">
-            <span>Dice-Battle Chess</span>
+            <span>Chess</span>
           </a>
           <a
             routerLink="/research"
@@ -65,6 +65,12 @@ import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
             routerLinkActive="bg-gradient-to-r from-sky-600 to-blue-700 text-white shadow-sm font-semibold"
             class="px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all whitespace-nowrap shrink-0">
             About
+          </a>
+          <a
+            routerLink="/contact"
+            routerLinkActive="bg-gradient-to-r from-sky-600 to-blue-700 text-white shadow-sm font-semibold"
+            class="px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-all whitespace-nowrap shrink-0">
+            Contact
           </a>
         </nav>
 
@@ -95,8 +101,9 @@ import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
         <a routerLink="/platforms" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">Platforms</a>
         <a routerLink="/projects" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">Projects (17)</a>
         <a routerLink="/chess" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">Chess</a>
-        <a routerLink="/research" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">Research (13)</a>
-        <a routerLink="/about" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">About (PA CA)</a>
+        <a routerLink="/research" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">Research</a>
+        <a routerLink="/about" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">About</a>
+        <a routerLink="/contact" routerLinkActive="text-sky-600 font-bold" class="px-2 py-1 text-slate-600 hover:text-slate-900 whitespace-nowrap">Contact</a>
       </div>
     </header>
 
@@ -179,6 +186,10 @@ import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
             <a href="https://medium.com/@zoewave" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-sky-600 transition-colors flex items-center gap-1.5 text-xs">
               <span class="material-symbols-outlined text-[14px]">article</span>
               <span>medium.com/&#64;zoewave</span>
+            </a>
+            <a routerLink="/contact" class="text-slate-600 hover:text-sky-600 transition-colors flex items-center gap-1.5 text-xs">
+              <span class="material-symbols-outlined text-[14px]">mail</span>
+              <span>Contact Y? Lab Z</span>
             </a>
             <div class="text-slate-500 text-xs mt-1">PO Box 51402, Palo Alto, CA 94303</div>
             <div class="text-sky-700 font-semibold text-xs">LAB_ID: YZ-PA-94303</div>
